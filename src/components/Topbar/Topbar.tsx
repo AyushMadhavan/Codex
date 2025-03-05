@@ -43,11 +43,10 @@ const Topbar: React.FC<TopbarProps> = ({ problemPage }) => {
 
 	return (
 		<nav className='relative flex h-[50px] w-full shrink-0 items-center px-5 bg-dark-layer-1 text-dark-gray-7'>
-			<div className={`flex w-full items-center justify-between ${!problemPage ? "max-w-[1200px] mx-auto" : ""}`}>
-				<Link href='/' className='h-[22px] flex-1'>
-					<Image src='/logo-full.png' alt='Logo' height={100} width={100} />
-				</Link>
-
+			<div className={`flex w-full items-center justify-start bg-transparent ${!problemPage ? "max-w-[1200px] mx-auto" : ""}`}>
+			<Link href='/' className='h-[50px]'>
+				<Image src='/logo-full.png' alt='Logo' height={50} width={50} className="w-auto h-auto" />
+			</Link>
 				{problemPage && (
 					<div className='flex items-center gap-4 flex-1 justify-center'>
 						<div
@@ -75,22 +74,20 @@ const Topbar: React.FC<TopbarProps> = ({ problemPage }) => {
 				)}
 
 				<div className='flex items-center space-x-4 flex-1 justify-end'>
-					<div>
-						<a
-							href='https://www.buymeacoffee.com/burakorkmezz'
-							target='_blank'
-							rel='noreferrer'
-							className='bg-dark-fill-3 py-1.5 px-3 cursor-pointer rounded text-brand-orange hover:bg-dark-fill-2'
-						>
-							Premium
-						</a>
-					</div>
+					
 					{!user && (
 						<Link
 							href='/auth'
 							onClick={() => setAuthModalState((prev) => ({ ...prev, isOpen: true, type: "login" }))}
 						>
-							<button className='bg-dark-fill-3 py-1 px-2 cursor-pointer rounded '>Sign In</button>
+						<button
+					className='bg-[#2596be] text-white px-2 py-1 sm:px-4 rounded-md text-sm font-medium
+					border-2 border-transparent transition duration-300 ease-in-out
+					hover:border-[#6B8E23] hover:shadow-lg hover:scale-105'
+				
+					>
+							Sign in
+					</button>
 						</Link>
 					)}
 					{user && problemPage && <Timer />}

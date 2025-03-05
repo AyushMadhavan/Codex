@@ -5,11 +5,11 @@ import { RecoilRoot } from "recoil";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 export default function App({ Component, pageProps }: AppProps) {
-	return (
+	return ( 
 		<RecoilRoot>
 			<Head>
-				<title>LeetClone</title>
-				<meta name='viewport' content='width=device-width, initial-scale=1' />
+				<title>CodeX</title>
+				<meta name='viewport' content='width=device-width, initial-scale=10' />
 				<link rel='icon' href='/favicon.png' />
 				<meta
 					name='description'
