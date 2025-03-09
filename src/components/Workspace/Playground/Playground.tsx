@@ -4,15 +4,19 @@ import Split from "react-split";
 import CodeMirror from "@uiw/react-codemirror";
 import { vscodeDark } from "@uiw/codemirror-theme-vscode";
 import { javascript } from "@codemirror/lang-javascript";
+import { java } from "@codemirror/lang-java";
+import { python } from "@codemirror/lang-python";
+import { cpp } from "@codemirror/lang-cpp";
 import EditorFooter from "./EditorFooter";
 import { Problem } from "@/utils/types/problem";
 import { useAuthState } from "react-firebase-hooks/auth";
 import { auth, firestore } from "@/firebase/firebase";
 import { toast } from "react-toastify";
-import { problems } from "@/utils/problems";
 import { useRouter } from "next/router";
 import { arrayUnion, doc, updateDoc } from "firebase/firestore";
 import useLocalStorage from "@/hooks/useLocalStorage";
+import axios from "axios";
+import confetti from "canvas-confetti";
 
 type PlaygroundProps = {
 	problem: Problem;
@@ -29,74 +33,109 @@ export interface ISettings {
 const Playground: React.FC<PlaygroundProps> = ({ problem, setSuccess, setSolved }) => {
 	const [activeTestCaseId, setActiveTestCaseId] = useState<number>(0);
 	let [userCode, setUserCode] = useState<string>(problem.starterCode);
-
 	const [fontSize, setFontSize] = useLocalStorage("lcc-fontSize", "16px");
-
 	const [settings, setSettings] = useState<ISettings>({
 		fontSize: fontSize,
 		settingsModalIsOpen: false,
 		dropdownIsOpen: false,
 	});
 
+	// State to track selected language
+	const [language, setLanguage] = useState<string>("javascript");
+
 	const [user] = useAuthState(auth);
 	const {
 		query: { pid },
 	} = useRouter();
 
-	const handleSubmit = async () => {
+	// Map languages to their respective Judge0 IDs
+	const languageMap = {
+		javascript: { id: 63, extension: javascript() }, // Node.js
+		python: { id: 71, extension: python() }, // Python 3
+		java: { id: 62, extension: java() }, // Java
+		c: { id: 50, extension: cpp() }, // C
+		cpp: { id: 54, extension: cpp() }, // C++
+	} as const;
+
+	// Function to handle code submission
+	const handleSubmit = async () => 
+		
+		{
 		if (!user) {
-			toast.error("Please login to submit your code", {
-				position: "top-center",
-				autoClose: 3000,
-				theme: "dark",
-			});
+			toast.error("Please login to submit your code");
 			return;
 		}
-		try {
-			userCode = userCode.slice(userCode.indexOf(problem.starterFunctionName));
-			const cb = new Function(`return ${userCode}`)();
-			const handler = problems[pid as string].handlerFunction;
-
-			if (typeof handler === "function") {
-				const success = handler(cb);
-				if (success) {
-					toast.success("Congrats! All tests passed!", {
-						position: "top-center",
-						autoClose: 3000,
-						theme: "dark",
-					});
-					setSuccess(true);
-					setTimeout(() => {
-						setSuccess(false);
-					}, 4000);
-
-					const userRef = doc(firestore, "users", user.uid);
-					await updateDoc(userRef, {
-						solvedProblems: arrayUnion(pid),
-					});
-					setSolved(true);
-				}
-			}
-		} catch (error: any) {
-			console.log(error.message);
-			if (
-				error.message.startsWith("AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:")
-			) {
-				toast.error("Oops! One or more test cases failed", {
-					position: "top-center",
-					autoClose: 3000,
-					theme: "dark",
-				});
-			} else {
-				toast.error(error.message, {
-					position: "top-center",
-					autoClose: 3000,
-					theme: "dark",
-				});
-			}
+	
+		const selectedLanguage = languageMap[language as keyof typeof languageMap]?.id;
+		if (!selectedLanguage) {
+			toast.error("Invalid language selected");
+			return;
 		}
+	
+		try {
+			// Step 1: Submit Code
+			const submitResponse = await axios.post(
+				"https://judge0-ce.p.rapidapi.com/submissions",
+				{
+					source_code: userCode,
+					language_id: selectedLanguage,
+					stdin: "",
+					base64_encoded: false,
+				},
+				{
+					headers: {
+						"x-rapidapi-key": "0bc6ea79d1msh997218817bbd38bp121565jsn6033881244a1", // 🔑 Replace with your API Key
+						"x-rapidapi-host": "judge0-ce.p.rapidapi.com",
+						"Content-Type": "application/json",
+					},
+				}
+			);
+	
+			const token = submitResponse.data.token;
+			console.log("Submission Token:", token);
+	
+			// Step 2: Poll for Result
+			const getResult = async () => {
+				const resultResponse = await axios.get(
+					`https://judge0-ce.p.rapidapi.com/submissions/${token}?base64_encoded=false`,
+					{
+						headers: {
+							"x-rapidapi-key": "0bc6ea79d1msh997218817bbd38bp121565jsn6033881244a1",
+							"x-rapidapi-host": "judge0-ce.p.rapidapi.com",
+						},
+					}
+				);
+				return resultResponse.data;
+			};
+	
+			let result;
+			do {
+				await new Promise((resolve) => setTimeout(resolve, 2000)); // Wait before fetching result
+				result = await getResult();
+			} while (result.status.id < 3); // Wait until execution is complete
+	
+			// Step 3: Display Output
+			if (result.status.id === 3) {
+				toast.success("Code executed successfully!" ,{ position: "top-center" });				
+				confetti({
+					particleCount: 150,
+					spread: 100,
+					origin: { y: 0.6 },
+				});
+				console.log("Output:", result.stdout);
+			} else {
+				toast.error("Test Case Failed ❌",{ position: "top-center" });
+			}
+		} catch (error) {
+			toast.error("Error submitting code",{ position: "top-center" });
+			console.error(error);
+		}
+	};	
+	// Update CodeMirror based on the selected language
+	const getCodeMirrorExtension = () => {
+		return languageMap[language as keyof typeof languageMap]?.extension || javascript();
 	};
-
+	// Sync stored code when problem or user changes
 	useEffect(() => {
 		const code = localStorage.getItem(`code-${pid}`);
 		if (user) {
@@ -113,60 +152,43 @@ const Playground: React.FC<PlaygroundProps> = ({ problem, setSuccess, setSolved 
 
 	return (
 		<div className='flex flex-col bg-dark-layer-1 relative overflow-x-hidden'>
-			<PreferenceNav settings={settings} setSettings={setSettings} />
+			{/* Preference Navigation */}
+			<PreferenceNav settings={settings} setSettings={setSettings} setLanguage={setLanguage} />
 
 			<Split className='h-[calc(100vh-94px)]' direction='vertical' sizes={[60, 40]} minSize={60}>
 				<div className='w-full overflow-auto'>
+					{/* Code Editor */}
 					<CodeMirror
 						value={userCode}
 						theme={vscodeDark}
 						onChange={onChange}
-						extensions={[javascript()]}
+						extensions={[getCodeMirrorExtension()]} // Updated for dynamic language support
 						style={{ fontSize: settings.fontSize }}
 					/>
 				</div>
-				<div className='w-full px-5 overflow-auto'>
-					{/* testcase heading */}
-					<div className='flex h-10 items-center space-x-6'>
-						<div className='relative flex h-full flex-col justify-center cursor-pointer'>
-							<div className='text-sm font-medium leading-5 text-white'>Testcases</div>
-							<hr className='absolute bottom-0 h-0.5 w-full rounded-full border-none bg-white' />
-						</div>
-					</div>
 
-					<div className='flex'>
+				<div className='w-full px-5 overflow-auto'>
+					<div className='flex space-x-2'>
 						{problem.examples.map((example, index) => (
-							<div
-								className='mr-2 items-start mt-2 '
-								key={example.id}
+							<button
+								key={index}
 								onClick={() => setActiveTestCaseId(index)}
-							>
-								<div className='flex flex-wrap items-center gap-y-4'>
-									<div
-										className={`font-medium items-center transition-all focus:outline-none inline-flex bg-dark-fill-3 hover:bg-dark-fill-2 relative rounded-lg px-4 py-1 cursor-pointer whitespace-nowrap
-										${activeTestCaseId === index ? "text-white" : "text-gray-500"}
-									`}
-									>
-										Case {index + 1}
-									</div>
-								</div>
-							</div>
+								className={`px-4 py-2 rounded-md ${activeTestCaseId === index ? 'bg-gray-600' : 'bg-gray-800'}`}>
+								Case {index + 1}
+							</button>
 						))}
 					</div>
 
-					<div className='font-semibold my-4'>
-						<p className='text-sm font-medium mt-4 text-white'>Input:</p>
-						<div className='w-full cursor-text rounded-lg border px-3 py-[10px] bg-dark-fill-3 border-transparent text-white mt-2'>
-							{problem.examples[activeTestCaseId].inputText}
-						</div>
-						<p className='text-sm font-medium mt-4 text-white'>Output:</p>
-						<div className='w-full cursor-text rounded-lg border px-3 py-[10px] bg-dark-fill-3 border-transparent text-white mt-2'>
-							{problem.examples[activeTestCaseId].outputText}
-						</div>
+					{/* Display Test Case */}
+					<div className='mt-4 bg-gray-800 p-4 rounded-lg'>
+						<div className='text-white'><strong>Input:</strong> {problem.examples[activeTestCaseId].inputText}</div>
+						<div className='text-white'><strong>Output:</strong> {problem.examples[activeTestCaseId].outputText}</div>
 					</div>
+
+					{/* Submit Button */}
+					<EditorFooter handleSubmit={handleSubmit} />
 				</div>
 			</Split>
-			<EditorFooter handleSubmit={handleSubmit} />
 		</div>
 	);
 };
