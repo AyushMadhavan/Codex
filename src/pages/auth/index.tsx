@@ -7,6 +7,7 @@ import { useRecoilValue } from "recoil";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import Image from "next/image";
+import HomePage from "../main";
 type AuthPageProps = {};
 
 const AuthPage: React.FC<AuthPageProps> = () => {
@@ -30,6 +31,7 @@ const AuthPage: React.FC<AuthPageProps> = () => {
 					<Image src='/hero.png' alt='Hero img' width={1400} height={800} />
 				</div>
 				{authModal.isOpen && <AuthModal />}
+			
 			</div>
 		</div>
 	);

@@ -5,6 +5,9 @@ import React, { useEffect, useState } from "react";
 import { useSignInWithEmailAndPassword } from "react-firebase-hooks/auth";
 import { useSetRecoilState } from "recoil";
 import { toast } from "react-toastify";
+console.log("handleLogin function called");
+console.log("useEffect function called");
+console.log("handleClick function called");;
 type LoginProps = {};
 
 const Login: React.FC<LoginProps> = () => {

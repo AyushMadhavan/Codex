@@ -3,6 +3,7 @@ import Topbar from "@/components/Topbar/Topbar";
 import useHasMounted from "@/hooks/useHasMounted";
 
 import { useState } from "react";
+import HomePage from "./main";
 
 export default function Home() {
 	const [loadingProblems, setLoadingProblems] = useState(true);
@@ -47,7 +48,7 @@ export default function Home() {
 								</tr>
 							</thead>
 						)}
-						<ProblemsTable setLoadingProblems={setLoadingProblems} />
+						<HomePage/>
 					</table>
 				</div>
 			</main>
