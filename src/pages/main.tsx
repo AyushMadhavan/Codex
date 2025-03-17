@@ -21,10 +21,13 @@ const HomePage: React.FC = () => {
     autoplay: true,
     autoplaySpeed: 3000,
   };
-
-  const handleClick = () => {
+  const [selectedSection, setSelectedSection] = useState<string | null>(null);
+  const handleClick = (sectionId: string) => {
+    setSelectedSection(sectionId); // Set selected section state
     setShowProblemsTable(true);
   };
+  
+
 
   return (
     <div className="min-h-screen w-sreen flex flex-col items-center justify-top text-white">
@@ -34,16 +37,16 @@ const HomePage: React.FC = () => {
           <div className="w-[800px] h-[300px] p-4 mb-12">
           <Slider {...settings}>
               {[
-                { src: "/dynamic.png", title: "Dynamic Programming", description: "Optimize problem-solving by breaking problems into smaller subproblems." },
-                { src: "/maths.png", title: "Basic Maths Problems", description: "Strengthen your mathematical foundation with essential problem-solving techniques." },
-                { src: "/pattern.png", title: "Pattern Generation", description: "Improve coding efficiency with logic-based pattern printing exercises." },
-                { src: "/stack.png", title: "Stack & Queues", description: "Understand stack and queue data structures and their real-world applications." },
-                { src: "/tree.png", title: "Tree & Graph", description: "Explore tree and graph algorithms for competitive programming and technical interviews." },
+                { src: "/dynamic.png", title: "Dynamic Programming", description: "Optimize problem-solving by breaking problems into smaller subproblems.",section: "section1" },
+                { src: "/maths.png", title: "Basic Maths Problems", description: "Strengthen your mathematical foundation with essential problem-solving techniques.",section: "section 4" },
+                { src: "/pattern.png", title: "Pattern Generation", description: "Improve coding efficiency with logic-based pattern printing exercises.",section: "section 6" },
+                { src: "/stack.png", title: "Stack & Queues", description: "Understand stack and queue data structures and their real-world applications.",section: "section 2" },
+                { src: "/tree.png", title: "Tree & Graph", description: "Explore tree and graph algorithms for competitive programming and technical interviews.",section: "section 3" },
               ].map((item, index) => (
                 <div
                   key={index}
-                  onClick={handleClick}
-                  className="cursor-pointer transition-transform transform "
+                  onClick={() => handleClick(item.section)} // ✅ Pass section properly
+                  className="bg-gray-800 p-6 rounded-lg shadow-lg transition-transform transform hover:scale-105 hover:bg-gray-700 duration-500"
                 >
                   <Image
                     src={item.src}
@@ -65,18 +68,19 @@ const HomePage: React.FC = () => {
           {/* Cards Section */}
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-20 mt-12">
             {[
-              { title: "Dynamic Programming", description: "Master advanced problem-solving with dynamic programming techniques.", image: "/dynamic.png" },
-              { title: "Basic Maths Problems", description: "Enhance your mathematical skills with fundamental problem-solving questions.", image: "/maths.png" },
-              { title: "Stack & Queues", description: "Understand the concepts of stack and queue data structures in depth.", image: "/stack.png" },
-              { title: "Scenario-Based Programming", description: "Solve real-world problems using programming logic and scenarios.", image: "/senario.webp" },
-              { title: "Tree & Graph", description: "Explore the fundamentals of trees and graphs in computer science.", image: "/tree.png" },
-              { title: "Pattern Generation", description: "Learn the essentials of building modern, responsive websites.", image: "/pattern.png" },
+              { title: "Dynamic Programming", description: "Master advanced problem-solving with dynamic programming techniques.", image: "/dynamic.png", section: "section1" },
+              { title: "Basic Maths Problems", description: "Enhance your mathematical skills with fundamental problem-solving questions.", image: "/maths.png", section: "section 4" },
+              { title: "Stack & Queues", description: "Understand the concepts of stack and queue data structures in depth.", image: "/stack.png", section: "section2" },
+              { title: "Scenario-Based Programming", description: "Solve real-world problems using programming logic and scenarios.", image: "/senario.webp", section: "section5" },
+              { title: "Tree & Graph", description: "Explore the fundamentals of trees and graphs in computer science.", image: "/tree.png", section: "section 3" },
+              { title: "Pattern Generation", description: "Learn the essentials of building modern, responsive websites.", image: "/pattern.png", section: "section 6" },
             ].map((card, index) => (
               <div
                 key={index}
-                onClick={handleClick}
-                className="bg-gray-800 p-6 rounded-lg shadow-lg transition-transform transform hover:scale-105 hover:bg-gray-700 duration-500"
+                onClick={() => handleClick(card.section)} // Pass section here
+                className="bg-gray-800 p-6 rounded-lg shadow-lg transition-transform transform hover:scale-105 hover:bg-gray-700 duration-500 cursor-pointer"
               >
+                
                 <Image
                   src={card.image}
                   alt={card.title}
@@ -88,11 +92,12 @@ const HomePage: React.FC = () => {
                 <h3 className="text-lg font-bold text-center">{card.title}</h3>
                 <p className="text-sm text-center">{card.description}</p>
               </div>
+              
             ))}
           </div>
         </>
       ) : (
-        <ProblemsTable />
+        <ProblemsTable section={selectedSection!} />
       )}
     </div>
   );

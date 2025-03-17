@@ -1,8 +1,7 @@
 export type Problem = {
 	id: string;
 	title: string;
-	difficulty: string;
-	category: string;
+	difficulty: string
 	order: number;
 };
 
@@ -11,7 +10,6 @@ export const problems: Problem[] = [
 		id: "two-sum",
 		title: "Two Sum",
 		difficulty: "Easy",
-		category: "Array",
 		order: 1,
 		
 	},
@@ -19,7 +17,7 @@ export const problems: Problem[] = [
 		id: "reverse-linked-list",
 		title: "Reverse Linked List",
 		difficulty: "Hard",
-		category: "Linked List",
+
 		order: 2,
 		
 	},
@@ -27,7 +25,6 @@ export const problems: Problem[] = [
 		id: "jump-game",
 		title: "Jump Game",
 		difficulty: "Medium",
-		category: "Dynamic Programming",
 		order: 3,
 		
 	},
@@ -35,7 +32,6 @@ export const problems: Problem[] = [
 		id: "valid-parentheses",
 		title: "Valid Parentheses",
 		difficulty: "Easy",
-		category: "Stack",
 		order: 4,
 		
 	},
@@ -43,7 +39,6 @@ export const problems: Problem[] = [
 		id: "search-a-2d-matrix",
 		title: "Search a 2D Matrix",
 		difficulty: "Medium",
-		category: "Binary Search",
 		order: 5,
 		
 	},
@@ -51,7 +46,6 @@ export const problems: Problem[] = [
 		id: "container-with-most-water",
 		title: "Container With Most Water",
 		difficulty: "Medium",
-		category: "Two Pointers",
 		order: 6,
 		
 	},
@@ -59,7 +53,6 @@ export const problems: Problem[] = [
 		id: "merge-intervals",
 		title: "Merge Intervals",
 		difficulty: "Medium",
-		category: "intervals",
 		order: 7,
 		
 	},
@@ -67,7 +60,6 @@ export const problems: Problem[] = [
 		id: "maximum-depth-of-binary-tree",
 		title: "Maximum Depth of Binary Tree",
 		difficulty: "Easy",
-		category: "Tree",
 		order: 8,
 		
 	},
@@ -75,7 +67,6 @@ export const problems: Problem[] = [
 		id: "best-time-to-buy-and-sell-stock",
 		title: "Best Time to Buy and Sell Stock",
 		difficulty: "Easy",
-		category: "Array",
 		order: 9,
 		
 	},
@@ -83,7 +74,6 @@ export const problems: Problem[] = [
 		id: "subsets",
 		title: "Subsets",
 		difficulty: "Medium",
-		category: "Backtracking",
 		order: 10,
 		
 	},

@@ -49,7 +49,6 @@ const PreferenceNav: React.FC<PreferenceNavProps> = ({ setSettings, settings, se
 					className="bg-gray-700 text-gray-300 rounded px-2 py-1 border border-gray-500 focus:outline-none">
 					<option value="javascript">JavaScript</option>
 					<option value="python">Python</option>
-					<option value="java">Java</option>
 					<option value="c">C</option>
 					<option value="cpp">C++</option>
 				</select>
