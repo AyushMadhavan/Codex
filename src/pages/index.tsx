@@ -1,4 +1,4 @@
-import ProblemsTable from "@/components/ProblemsTable/ProblemsTable";
+//import ProblemsTable from "@/components/ProblemsTable/ProblemsTable";
 import Topbar from "@/components/Topbar/Topbar";
 import useHasMounted from "@/hooks/useHasMounted";
 

@@ -9,24 +9,20 @@ export type Example = {
 // local problem data
 export type Problem = {
 	id: string;
-	title: string;
-	problemStatement: string;
-	examples: Example[];
-	constraints: string;
+	Title: string;
 	order: number;
+	Discription: string;
+	Difficulty: string;
+	TestCases:string[];
 	starterCode: string;
-	handlerFunction: ((fn: any) => boolean) | string;
-	starterFunctionName: string;
+	
 };
 
 export type DBProblem = {
-	id: string;
-	title: string;
-	category: string;
-	difficulty: string;
-	likes: number;
-	dislikes: number;
-	order: number;
-	videoId?: string;
-	link?: string;
+	Id: string;
+	Title: string;
+	Description: string;
+	Difficulty: string;
+	TestCases:string[];
+	starterCode: string;
 };

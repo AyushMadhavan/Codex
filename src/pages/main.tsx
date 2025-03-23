@@ -23,9 +23,12 @@ const HomePage: React.FC = () => {
   };
   const [selectedSection, setSelectedSection] = useState<string | null>(null);
   const handleClick = (sectionId: string) => {
+    console.log("Selected Section:", sectionId);
     setSelectedSection(sectionId); // Set selected section state
     setShowProblemsTable(true);
   };
+  
+
   
 
 
