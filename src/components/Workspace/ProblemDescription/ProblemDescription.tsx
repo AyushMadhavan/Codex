@@ -31,7 +31,7 @@ const ProblemDescription: React.FC<ProblemDescriptionProps> = ({ Id, section, pr
         if (typeof example === "string") {
           return {
             input: example,
-            output: problem.ExpectedOutputs?.[idx] || "Not provided",
+            output: problem.outputs?.[idx] || "Not provided",
             explanation: problem.Explanations?.[idx] || "No explanation provided.",
           };
         }
@@ -46,9 +46,9 @@ const ProblemDescription: React.FC<ProblemDescriptionProps> = ({ Id, section, pr
     : [];
 
   return (
-    <div className="bg-dark-layer-1 p-5 rounded-lg shadow-md text-white h-full overflow-auto">
+    <div className="bg-dark-layer-1 p-5  shadow-md text-white mt-1 h-[1000px] w-full overflow-auto">
       {/* Header */}
-      <div className="flex items-center justify-between mb-4">
+      <div className="flex items-center justify-between mb-4 ">
         <h2 className="text-2xl font-semibold">{problem.Title}</h2>
         {_solved && <BsCheck2Circle className="text-green-500 text-2xl" />}
       </div>

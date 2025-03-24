@@ -33,7 +33,8 @@ const HomePage: React.FC = () => {
 
 
   return (
-    <div className="min-h-screen w-sreen flex flex-col items-center justify-top text-white">
+  
+    <div className="min-h-screen w-sreen flex flex-col items-center justify-top text-white ">
       {!showProblemsTable ? (
         <>
           {/* Carousel */}

@@ -30,7 +30,7 @@ const ProblemsTable: React.FC<ProblemsTableProps> = ({ section }) => {
             Difficulty: data.Difficulty || "Unknown",
             Description: data.Description || "No description available",
             TestCases: data.TestCases || [],
-            ExpectedOutputs: data.ExpectedOutputs || [], // Ensure this field exists in Firestore
+            outputs: data.ExpectedOutputs || [], // Ensure this field exists in Firestore
             Explanations: data.Explanations || [], // Ensure this field exists in Firestore
             Constraints: data.Constraints || [], // Ensure this field exists in Firestore
             starterCode: data.starterCode || "",

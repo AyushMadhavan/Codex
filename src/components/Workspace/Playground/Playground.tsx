@@ -116,7 +116,7 @@ const Playground: React.FC<PlaygroundProps> = ({ problem, setSuccess, setSolved 
       // Step 3: Process the Result
       if (result.status.id === 3) {
         const output = result.stdout?.trim(); // Now TypeScript knows `result.stdout` is a string or undefined
-        const expectedOutput = problem.ExpectedOutputs[activeTestCaseId]?.trim();
+        const expectedOutput = problem.outputs[activeTestCaseId]?.trim();
         if (output === expectedOutput) {
           toast.success("Test Case Passed ✅", { position: "top-center" });
           setSuccess(true);
@@ -158,13 +158,10 @@ const Playground: React.FC<PlaygroundProps> = ({ problem, setSuccess, setSolved 
   };
 
   // Parse test cases for display
-  const testCases = problem.TestCases?.map((testCase) => {
-    const inputMatch = testCase.match(/nums = \[([^\]]*)\], target = (\d+)/);
-    return {
-      input: inputMatch ? `nums = [${inputMatch[1]}], target = ${inputMatch[2]}` : testCase,
-    };
-  }) || [];
-
+  const testCases = problem.TestCases?.map((testCase) => ({
+    input: testCase.input,
+    outputs: testCase.outputs,
+  })) || [];
   return (
     <div className="flex flex-col bg-dark-layer-1 relative overflow-x-hidden">
       <PreferenceNav settings={settings} setSettings={setSettings} setLanguage={setLanguage} />
@@ -197,16 +194,16 @@ const Playground: React.FC<PlaygroundProps> = ({ problem, setSuccess, setSolved 
           </div>
 
           {/* Display Test Case */}
-          {testCases.length > 0 && (
+            {testCases.length > 0 && (
             <div className="mt-4 bg-gray-800 p-4 rounded-lg">
-              <div className="text-white">
+                <div className="text-white mb-2">
                 <strong>Input:</strong> {testCases[activeTestCaseId].input}
-              </div>
-              <div className="text-white">
-                <strong>Output:</strong> {problem.ExpectedOutputs[activeTestCaseId]}
-              </div>
+                </div>
+                <div className="text-white">
+                <strong>Output:</strong> {testCases[activeTestCaseId].outputs}
+                </div>
             </div>
-          )}
+            )}
         </div>
       </Split>
 
