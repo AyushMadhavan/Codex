@@ -90,7 +90,7 @@ const Playground: React.FC<PlaygroundProps> = ({ problem, setSuccess, setSolved 
         }
       );
 
-      const token = submitResponse.data.token; // Now TypeScript knows `data` has a `token` field
+      const token = submitResponse.data.token;
       console.log("Submission Token:", token);
 
       // Step 2: Poll for Result (GET /submissions/{token})
@@ -107,16 +107,16 @@ const Playground: React.FC<PlaygroundProps> = ({ problem, setSuccess, setSolved 
         return resultResponse.data;
       };
 
-      let result: Judge0Result; // Explicitly type `result`
+      let result: Judge0Result;
       do {
         await new Promise((resolve) => setTimeout(resolve, 2000));
         result = await getResult();
-      } while (result.status.id < 3); // Now TypeScript knows `result.status.id` exists
+      } while (result.status.id < 3);
 
       // Step 3: Process the Result
       if (result.status.id === 3) {
-        const output = result.stdout?.trim(); // Now TypeScript knows `result.stdout` is a string or undefined
-        const expectedOutput = problem.ExpectedOutputs[activeTestCaseId]?.trim();
+        const output = result.stdout?.trim();
+        const expectedOutput = problem.outputs[activeTestCaseId]?.trim();
         if (output === expectedOutput) {
           toast.success("Test Case Passed ✅", { position: "top-center" });
           setSuccess(true);
@@ -158,19 +158,22 @@ const Playground: React.FC<PlaygroundProps> = ({ problem, setSuccess, setSolved 
   };
 
   // Parse test cases for display
-  const testCases = problem.TestCases?.map((testCase) => {
-    const inputMatch = testCase.match(/nums = \[([^\]]*)\], target = (\d+)/);
-    return {
-      input: inputMatch ? `nums = [${inputMatch[1]}], target = ${inputMatch[2]}` : testCase,
-    };
-  }) || [];
+  const testCases = problem.TestCases?.map((testCase) => ({
+    input: testCase.input,
+    outputs: testCase.outputs,
+  })) || [];
 
   return (
-    <div className="flex flex-col bg-dark-layer-1 relative overflow-x-hidden">
+    <div className="flex flex-col bg-dark-layer-1 relative h-full w-full">
       <PreferenceNav settings={settings} setSettings={setSettings} setLanguage={setLanguage} />
 
-      <Split className="h-[calc(100vh-94px)]" direction="vertical" sizes={[60, 40]} minSize={60}>
-        <div className="w-full overflow-auto">
+      <Split
+        className="h-[calc(100vh-120px)] w-full"
+        direction="vertical"
+        sizes={[60, 40]}
+        minSize={60}
+      >
+        <div className="w-full h-full overflow-auto">
           <CodeMirror
             value={userCode}
             theme={vscodeDark}
@@ -199,11 +202,11 @@ const Playground: React.FC<PlaygroundProps> = ({ problem, setSuccess, setSolved 
           {/* Display Test Case */}
           {testCases.length > 0 && (
             <div className="mt-4 bg-gray-800 p-4 rounded-lg">
-              <div className="text-white">
+              <div className="text-white mb-2">
                 <strong>Input:</strong> {testCases[activeTestCaseId].input}
               </div>
               <div className="text-white">
-                <strong>Output:</strong> {problem.ExpectedOutputs[activeTestCaseId]}
+                <strong>Output:</strong> {testCases[activeTestCaseId].outputs}
               </div>
             </div>
           )}

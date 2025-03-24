@@ -3,7 +3,10 @@ interface Example {
 	output: string;
 	explanation: string;
   }
-
+  type TestCase = {
+	input: string;
+	outputs: string;
+  };
 // local problem data
 export type Problem = {
 	id: string;
@@ -22,8 +25,8 @@ export type DBProblem = {
 	Title: string;
 	Description: string;
 	Difficulty: string;
-	TestCases:string[];
-	ExpectedOutputs: string[]; // Add this
+	TestCases: TestCase[];
+	outputs: string[]; // Add this
  	 Explanations: string[]; // Add this
  	 Constraints: string[];
 	  Example?: string[];

@@ -22,6 +22,7 @@
 		"eslint": "8.36.0",
 		"eslint-config-next": "13.2.4",
 		"firebase": "^9.23.0",
+		"lottie-react": "^2.4.1",
 		"next": "13.2.4",
 		"react": "18.2.0",
 		"react-confetti": "^6.1.0",
@@ -37,6 +38,7 @@
 		"typescript": "^5.0.2"
 	},
 	"devDependencies": {
+		"@types/canvas-confetti": "^1.9.0",
 		"@types/react-slick": "^0.23.13",
 		"autoprefixer": "^10.4.20",
 		"postcss": "^8.5.3",
