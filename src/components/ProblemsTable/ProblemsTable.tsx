@@ -23,17 +23,22 @@ const ProblemsTable: React.FC<ProblemsTableProps> = ({ section }) => {
         const snapshot = await getDocs(problemsCollection);
 
         const problemsData = snapshot.docs.map((doc) => {
-          const problemData = {
+          const data = doc.data();
+          const problemData: DBProblem = {
             Id: doc.id,
-            Title: doc.data().Title || "No Title",
-            Difficulty: doc.data().Difficulty || "Unknown",
-            Description: doc.data().Description || "No description available",
-            TestCases: doc.data().TestCases || [],
-            starterCode: doc.data().starterCode || "",
+            Title: data.Title || "No Title",
+            Difficulty: data.Difficulty || "Unknown",
+            Description: data.Description || "No description available",
+            TestCases: data.TestCases || [],
+            ExpectedOutputs: data.ExpectedOutputs || [], // Ensure this field exists in Firestore
+            Explanations: data.Explanations || [], // Ensure this field exists in Firestore
+            Constraints: data.Constraints || [], // Ensure this field exists in Firestore
+            starterCode: data.starterCode || "",
+            Example: data.Example || [], // This field might not be needed if you're using TestCases/Explanations
           };
 
-          // Log the test cases for each problem in the console
-          console.log(`Test Cases for Problem ID ${doc.id}:`, problemData.TestCases);
+          // Log the entire problem data for debugging
+          console.log(`Problem ID ${doc.id}:`, problemData);
 
           return problemData;
         });
@@ -41,9 +46,9 @@ const ProblemsTable: React.FC<ProblemsTableProps> = ({ section }) => {
         setProblems(problemsData);
       } catch (error) {
         console.error("Error fetching problems:", error);
+      } finally {
+        setLoading(false);
       }
-
-      setLoading(false);
     };
 
     fetchProblems();

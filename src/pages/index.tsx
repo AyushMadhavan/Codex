@@ -24,8 +24,8 @@ export default function Home() {
 
 				</div>
 				</h1>
-				<div className='relative overflow-x-auto mx-auto px-6 pb-10'>
-					<table className='text-sm text-left text-gray-500 dark:text-gray-400 sm:w-7/12 w-full max-w-[1200px] mx-auto'>
+				<div className='relative overflow-x-auto mx-auto px-6 pb-10 h-full w-full'>
+					{/* <table className='text-sm text-left text-gray-500 dark:text-gray-400 sm:w-7/12 w-full max-w-[1200px] mx-auto'>
 						{!loadingProblems && (
 							<thead className='text-xs text-gray-700 uppercase dark:text-gray-400 border-b '>
 								<tr>
@@ -48,9 +48,11 @@ export default function Home() {
 								</tr>
 							</thead>
 						)}
-						<HomePage/>
-					</table>
+						
+					</table> */}
+					<HomePage/>
 				</div>
+				
 			</main>
 		</>
 	);

@@ -15,7 +15,7 @@ const Workspace: React.FC<WorkspaceProps> = ({ problem,section }) => {
   const { width, height } = useWindowSize();
   const [success, setSuccess] = useState(false);
   const [solved, setSolved] = useState(false);
-  console.log("Section:", section, "Problem ID:", problem.TestCases );
+  console.log("Section:", section, "Problem ID:", problem.Example );
   return (
     <Split className="split" minSize={0}>
    <ProblemDescription Id={problem.Id} section={section} problem={problem} _solved={solved} />      <div className="bg-dark-fill-2">

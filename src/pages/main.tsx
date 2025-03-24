@@ -69,7 +69,7 @@ const HomePage: React.FC = () => {
           </div>
 
           {/* Cards Section */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-20 mt-12">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-20 mt-12 w-[1250px] h-[300px] p-4 mb-12">
             {[
               { title: "Dynamic Programming", description: "Master advanced problem-solving with dynamic programming techniques.", image: "/dynamic.png", section: "section1" },
               { title: "Basic Maths Problems", description: "Enhance your mathematical skills with fundamental problem-solving questions.", image: "/maths.png", section: "section 4" },

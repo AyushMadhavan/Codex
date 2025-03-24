@@ -24,5 +24,9 @@ export type DBProblem = {
 	Description: string;
 	Difficulty: string;
 	TestCases:string[];
+	ExpectedOutputs: string[]; // Add this
+ 	 Explanations: string[]; // Add this
+ 	 Constraints: string[];
+	  Example?: string[];
 	starterCode: string;
 };
