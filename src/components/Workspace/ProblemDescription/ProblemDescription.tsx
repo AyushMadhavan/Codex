@@ -2,6 +2,12 @@ import { BsCheck2Circle } from "react-icons/bs";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { DBProblem } from "@/utils/types/problem";
 
+interface Example {
+  input: string;
+  output: string;
+  explanation: string;
+}
+
 interface ProblemDescriptionProps {
   Id: string;
   problem: DBProblem;
@@ -19,18 +25,25 @@ const ProblemDescription: React.FC<ProblemDescriptionProps> = ({ Id, section, pr
     );
   }
 
-  // Parsing test cases
-  const examples = problem.TestCases?.map((testCase, idx) => {
-    const inputMatch = testCase.match(/nums = \[([^\]]*)\], target = (\d+)/);
-    const output = problem.ExpectedOutputs?.[idx] || "Not provided";
-    const explanation = problem.Explanations?.[idx] || "No explanation provided.";
+  // Safely parsing test cases and examples
+  const examples: Example[] = Array.isArray(problem.Example)
+    ? problem.Example.map((example, idx) => {
+        if (typeof example === "string") {
+          return {
+            input: example,
+            output: problem.ExpectedOutputs?.[idx] || "Not provided",
+            explanation: problem.Explanations?.[idx] || "No explanation provided.",
+          };
+        }
 
-    return {
-      input: inputMatch ? `nums = [${inputMatch[1]}], target = ${inputMatch[2]}` : testCase,
-      output,
-      explanation,
-    };
-  }) || [];
+        // If example is of type Example (object)
+        return {
+          input: (example as Example).input || "Input not provided",
+          output: (example as Example).output || "Output not provided",
+          explanation: (example as Example).explanation || "Explanation not provided",
+        };
+      })
+    : [];
 
   return (
     <div className="bg-dark-layer-1 p-5 rounded-lg shadow-md text-white h-full overflow-auto">
@@ -41,7 +54,15 @@ const ProblemDescription: React.FC<ProblemDescriptionProps> = ({ Id, section, pr
       </div>
 
       {/* Difficulty */}
-      <p className={`text-sm mb-2 ${problem.Difficulty === "Easy" ? "text-green-400" : problem.Difficulty === "Medium" ? "text-yellow-400" : "text-red-400"}`}>
+      <p
+        className={`text-sm mb-2 ${
+          problem.Difficulty === "Easy"
+            ? "text-green-400"
+            : problem.Difficulty === "Medium"
+            ? "text-yellow-400"
+            : "text-red-400"
+        }`}
+      >
         Difficulty: {problem.Difficulty}
       </p>
 
@@ -57,9 +78,15 @@ const ProblemDescription: React.FC<ProblemDescriptionProps> = ({ Id, section, pr
           {examples.map((example, idx) => (
             <div key={idx} className="mb-4 bg-gray-800 p-3 rounded">
               <h3 className="text-lg font-semibold mb-2">Example {idx + 1}:</h3>
-              <p className="text-sm mb-1"><strong>Input:</strong> {example.input}</p>
-              <p className="text-sm mb-1"><strong>Output:</strong> {example.output}</p>
-              <p className="text-sm"><strong>Explanation:</strong> {example.explanation}</p>
+              <p className="text-sm mb-1">
+                <strong>Input:</strong> {example.input}
+              </p>
+              <p className="text-sm mb-1">
+                <strong>Output:</strong> {example.output}
+              </p>
+              <p className="text-sm">
+                <strong>Explanation:</strong> {example.explanation}
+              </p>
             </div>
           ))}
         </div>
@@ -85,3 +112,9 @@ const ProblemDescription: React.FC<ProblemDescriptionProps> = ({ Id, section, pr
 };
 
 export default ProblemDescription;
+// "[ {"input": "s = ababd, "Output": "bab"}] "
+// (string)
+
+
+// 1
+// " [{"input": "s = "abbc"", "Output": "bb"}]"

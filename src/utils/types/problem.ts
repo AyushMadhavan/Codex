@@ -1,10 +1,8 @@
-export type Example = {
-	id: number;
-	inputText: string;
-	outputText: string;
-	explanation?: string;
-	img?: string;
-};
+interface Example {
+	input: string;
+	output: string;
+	explanation: string;
+  }
 
 // local problem data
 export type Problem = {
@@ -13,6 +11,7 @@ export type Problem = {
 	order: number;
 	Discription: string;
 	Difficulty: string;
+	Example: Example[];
 	TestCases:string[];
 	starterCode: string;
 	
