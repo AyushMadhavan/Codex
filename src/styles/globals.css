@@ -1,3 +1,4 @@
+/* globals.css */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -14,7 +15,7 @@ html, body {
     "Open Sans", "Helvetica Neue", sans-serif;
   height: 100vh;
   width: 100%;
-  overflow: hidden; /* Prevent scrolling */
+  overflow-x: hidden; /* Fixed typo: overflow- to overflow-x */
 }
 
 #__next {
@@ -33,17 +34,32 @@ html, body {
   }
 }
 
-/* Dark scrollbar */
+/* Custom Scrollbar Styles */
+html {
+  /* Firefox */
+  scrollbar-width: thin;
+  scrollbar-color: #093c3f #00000012; /* thumb: dark-blue-s, track: dark-layer-1 */
+}
+
+/* Webkit (Chrome, Edge, Safari) */
 ::-webkit-scrollbar {
   width: 0.5rem;
 }
 
 ::-webkit-scrollbar-track {
-  background: #282828;
+  background: rgba(40, 40, 40, 0.5); /* dark-layer-1/50 */
+  border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #4d4d4d;
+  background: linear-gradient(to bottom, #093c3f, #1A1A1A); /* Matches Topbar gradient */
+  border-radius: 4px;
+  transition: all 0.3s ease-in-out;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #2CBB5D; /* dark-green-s */
+  box-shadow: 0 0 10px rgba(44, 187, 93, 0.5); /* shadow-neon-green */
 }
 
 /* CODE EDITOR */

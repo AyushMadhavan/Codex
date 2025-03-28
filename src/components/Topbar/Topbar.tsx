@@ -46,7 +46,7 @@ const Topbar: React.FC<TopbarProps> = ({ problemPage }) => {
   };
 
   return (
-    <nav className="relative flex h-[50px] w-full shrink-0 items-center px-5 bg-dark-layer-1 text-dark-gray-7">
+    <nav className="relative flex h-[50px] w-full shrink-0 items-center px-5 bg-[#093c3f] text-dark-gray-7">
       <div
         className={`flex items-center justify-start w-full ${
           !problemPage ? "max-w-[1200px] mx-auto" : ""
@@ -56,8 +56,8 @@ const Topbar: React.FC<TopbarProps> = ({ problemPage }) => {
           <Image
             src="/logo-full.png"
             alt="Logo"
-            height={50}
-            width={50}
+            height={60}
+            width={60}
             className="w-auto h-auto"
           />
         </Link>

@@ -83,7 +83,7 @@ const ProblemsTable: React.FC<ProblemsTableProps> = ({ section }) => {
     // Set a 5-second minimum delay
     const delayTimer = setTimeout(() => {
       setMinimumDelayElapsed(true); // 5 seconds have passed
-    }, 5000);
+    }, 2000);
 
     // Cleanup the timer on component unmount
     return () => clearTimeout(delayTimer);
@@ -105,7 +105,7 @@ const ProblemsTable: React.FC<ProblemsTableProps> = ({ section }) => {
   }
 
   return (
-    <div className="relative w-full flex justify-center mt-4">
+    <div className="relative w-full flex justify-center mt-10">
       <table className="text-sm text-left text-gray-500 max-w-4xl w-full">
         <tbody>
           {problems.map((problem, idx) => {
