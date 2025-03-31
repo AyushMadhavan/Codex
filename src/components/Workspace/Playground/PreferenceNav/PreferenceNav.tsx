@@ -56,7 +56,7 @@ const PreferenceNav: React.FC<PreferenceNavProps> = ({ setSettings, settings, se
       <div className="flex items-center text-white">
         <select
           onChange={handleLanguageChange}
-          className="bg-dark-fill-3/50 text-dark-label-2 rounded px-2 py-1 border border-dark-divider-border-2/50 focus:outline-none focus:ring-1 focus:ring-dark-blue-s transition"
+          className="bg-[#282929] text-white rounded px-2 py-1 border border-dark-divider-border-2/50 focus:outline-none focus:ring-1 focus:ring-dark-blue-s transition"
         >
           <option value="javascript">JavaScript</option>
           <option value="python">Python</option>

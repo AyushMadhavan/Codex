@@ -4,6 +4,8 @@ import Split from "react-split";
 import CodeMirror from "@uiw/react-codemirror";
 import { vscodeDark } from "@uiw/codemirror-theme-vscode";
 import { javascript } from "@codemirror/lang-javascript";
+import { python } from "@codemirror/lang-python";
+import { cpp } from "@codemirror/lang-cpp";
 import EditorFooter from "./EditorFooter";
 import { DBProblem } from "@/utils/types/problem";
 import { useAuthState } from "react-firebase-hooks/auth";
@@ -48,15 +50,22 @@ const Playground: React.FC<PlaygroundProps> = ({ problem, setSuccess, setSolved 
     settingsModalIsOpen: false,
     dropdownIsOpen: false,
   });
-
   const [language, setLanguage] = useState<string>("javascript");
   const [user] = useAuthState(auth);
   const {
     query: { pid },
   } = useRouter();
 
+  // Track the status of each test case (true = passed, false = failed, null = not yet run)
+  const [testCaseResults, setTestCaseResults] = useState<(boolean | null)[]>(
+    new Array(problem.TestCases.length).fill(null)
+  );
+
   const languageMap = {
     javascript: { id: 63, extension: javascript() },
+    python: { id: 71, extension: python() },
+    cpp: { id: 54, extension: cpp() },
+    c: { id: 50, extension: cpp() },
   };
 
   const handleSubmit = async () => {
@@ -78,7 +87,7 @@ const Playground: React.FC<PlaygroundProps> = ({ problem, setSuccess, setSolved 
         {
           source_code: userCode,
           language_id: selectedLanguage,
-          stdin: problem.TestCases[activeTestCaseId], // Pass the current test case input
+          stdin: problem.TestCases[activeTestCaseId].input, // Access the input from TestCases
           base64_encoded: false,
         },
         {
@@ -115,23 +124,56 @@ const Playground: React.FC<PlaygroundProps> = ({ problem, setSuccess, setSolved 
 
       // Step 3: Process the Result
       if (result.status.id === 3) {
-        const output = result.stdout?.trim();
-        const expectedOutput = problem.outputs[activeTestCaseId]?.trim();
+        // Normalize the output by removing all whitespace and newlines
+        const output = result.stdout ? result.stdout.replace(/\s/g, '') : '';
+        // Access the expected output from problem.TestCases[activeTestCaseId].outputs
+        const expectedOutput = problem.TestCases[activeTestCaseId].outputs
+          ? problem.TestCases[activeTestCaseId].outputs.replace(/\s/g, '')
+          : '';
+
+        // Log the raw and normalized outputs for debugging
+        console.log("Raw Output:", result.stdout);
+        console.log("Raw Expected Output:", problem.TestCases[activeTestCaseId].outputs);
+        console.log("Normalized Output:", output);
+        console.log("Normalized Expected Output:", expectedOutput);
+
         if (output === expectedOutput) {
           toast.success("Test Case Passed ✅", { position: "top-center" });
-          setSuccess(true);
-          setSolved(true);
-          confetti({
-            particleCount: 150,
-            spread: 100,
-            origin: { y: 0.6 },
+          // Update the test case result
+          setTestCaseResults((prev) => {
+            const newResults = [...prev];
+            newResults[activeTestCaseId] = true;
+            return newResults;
           });
         } else {
           toast.error("Test Case Failed ❌", { position: "top-center" });
+          setTestCaseResults((prev) => {
+            const newResults = [...prev];
+            newResults[activeTestCaseId] = false;
+            return newResults;
+          });
         }
-        console.log("Output:", output);
       } else {
         toast.error("Test Case Failed ❌", { position: "top-center" });
+        setTestCaseResults((prev) => {
+          const newResults = [...prev];
+          newResults[activeTestCaseId] = false;
+          return newResults;
+        });
+      }
+
+      // Step 4: Check if all test cases have passed
+      const allTestCasesPassed = testCaseResults.every((result) => result === true);
+      if (allTestCasesPassed) {
+        toast.success("Congrats 🎉", { position: "top-center" });
+        setSuccess(true);
+        setSolved(true);
+        
+        confetti({
+          particleCount: 150,
+          spread: 100,
+          origin: { y: 0.6 },
+        });
       }
     } catch (error) {
       toast.error("Error submitting code", { position: "top-center" });
@@ -190,11 +232,17 @@ const Playground: React.FC<PlaygroundProps> = ({ problem, setSuccess, setSolved 
               <button
                 key={index}
                 onClick={() => setActiveTestCaseId(index)}
-                className={`px-4 py-2 rounded-md ${
+                className={`px-4 py-2 rounded-md flex items-center space-x-2 ${
                   activeTestCaseId === index ? "bg-gray-600" : "bg-gray-800"
                 } text-white`}
               >
-                Case {index + 1}
+                <span>Case {index + 1}</span>
+                {testCaseResults[index] === true && (
+                  <span className="text-green-400">✓</span>
+                )}
+                {testCaseResults[index] === false && (
+                  <span className="text-red-400">✗</span>
+                )}
               </button>
             ))}
           </div>

@@ -61,7 +61,7 @@ const HomePage: React.FC = () => {
                 },
                 {
                   src: "/pattern.png",
-                  title: "Pattern Generation",
+                  title: "Linked List",
                   description: "Improve coding efficiency with logic-based pattern printing exercises.",
                   section: "section6",
                 },
@@ -125,7 +125,7 @@ const HomePage: React.FC = () => {
                 section: "section2",
               },
               {
-                title: "Scenario-Based Programming",
+                title: "Arrays and hashing",
                 description: "Solve real-world problems using programming logic and scenarios.",
                 image: "/senario.webp",
                 section: "section5",
@@ -137,7 +137,7 @@ const HomePage: React.FC = () => {
                 section: "section3",
               },
               {
-                title: "Pattern Generation",
+                title: "Linked List",
                 description: "Learn to create logic-based patterns to improve coding efficiency.",
                 image: "/pattern.png",
                 section: "section6",
