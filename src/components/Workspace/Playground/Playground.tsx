@@ -9,8 +9,8 @@ import { cpp } from "@codemirror/lang-cpp";
 import EditorFooter from "./EditorFooter";
 import { DBProblem } from "@/utils/types/problem";
 import { useAuthState } from "react-firebase-hooks/auth";
-import { auth, db } from "@/firebaseConfig"; // Import db
-import { doc, setDoc } from "firebase/firestore"; // Firestore functions
+import { auth, db } from "@/firebaseConfig";
+import { doc, setDoc } from "firebase/firestore";
 import { toast } from "react-toastify";
 import { useRouter } from "next/router";
 import axios from "axios";
@@ -34,7 +34,7 @@ type PlaygroundProps = {
   problem: DBProblem;
   setSuccess: React.Dispatch<React.SetStateAction<boolean>>;
   setSolved: React.Dispatch<React.SetStateAction<boolean>>;
-  section: string; // Add section prop to identify the section
+  section: string;
 };
 
 export interface ISettings {
@@ -69,6 +69,41 @@ const Playground: React.FC<PlaygroundProps> = ({ problem, setSuccess, setSolved,
     cpp: { id: 54, extension: cpp() },
     c: { id: 50, extension: cpp() },
   };
+
+  // Clear code editor when the problem changes
+  useEffect(() => {
+    console.log("Problem changed. New problem ID:", problem.Id);
+    // Reset userCode to the new problem's starterCode
+    setUserCode(problem.starterCode);
+    // Clear localStorage for the current problem's code
+    console.log("Clearing localStorage for key:", `code-${problem.Id}`);
+    localStorage.removeItem(`code-${problem.Id}`);
+    // Reset test case results for the new problem
+    setTestCaseResults(new Array(problem.TestCases.length).fill(null));
+    setActiveTestCaseId(0); // Reset to the first test case
+  }, [problem.Id]); // Trigger when the problem ID changes
+
+  // Clear code editor and localStorage on logout or user change
+  useEffect(() => {
+    console.log("User state changed. User:", user);
+    if (!user) {
+      // When user logs out, reset the code editor to the starter code
+      console.log("User logged out. Resetting code editor to starter code.");
+      setUserCode(problem.starterCode);
+      // Clear all code-related localStorage entries
+      Object.keys(localStorage).forEach((key) => {
+        if (key.startsWith("code-")) {
+          console.log("Clearing localStorage key:", key);
+          localStorage.removeItem(key);
+        }
+      });
+    } else {
+      // When a user logs in, load their saved code or use the starter code
+      console.log("User logged in. Loading saved code for problem ID:", problem.Id);
+      const code = localStorage.getItem(`code-${problem.Id}`);
+      setUserCode(code ? JSON.parse(code) : problem.starterCode);
+    }
+  }, [user, problem.Id, problem.starterCode]); // Trigger when the user or problem ID changes
 
   const handleSubmit = async () => {
     if (!user) {
@@ -170,7 +205,7 @@ const Playground: React.FC<PlaygroundProps> = ({ problem, setSuccess, setSolved,
         // Update Firestore to mark the problem as solved for the user
         if (user) {
           const userId = user.uid;
-          const problemDocId = `${section}_${problem.Id}`; // e.g., "section1_problem11"
+          const problemDocId = `${section}_${problem.Id}`;
           const solvedProblemRef = doc(db, "users", userId, "solvedProblems", problemDocId);
 
           await setDoc(solvedProblemRef, {
@@ -180,12 +215,7 @@ const Playground: React.FC<PlaygroundProps> = ({ problem, setSuccess, setSolved,
             solvedAt: new Date().toISOString(),
           });
         }
-
-        confetti({
-          particleCount: 150,
-          spread: 100,
-          origin: { y: 0.6 },
-        });
+        
       }
     } catch (error) {
       toast.error("Error submitting code", { position: "top-center" });
@@ -197,18 +227,9 @@ const Playground: React.FC<PlaygroundProps> = ({ problem, setSuccess, setSolved,
     return languageMap[language as keyof typeof languageMap]?.extension || javascript();
   };
 
-  useEffect(() => {
-    const code = localStorage.getItem(`code-${pid}`);
-    if (user) {
-      setUserCode(code ? JSON.parse(code) : problem.starterCode);
-    } else {
-      setUserCode(problem.starterCode);
-    }
-  }, [pid, user, problem.starterCode]);
-
   const onChange = (value: string) => {
     setUserCode(value);
-    localStorage.setItem(`code-${pid}`, JSON.stringify(value));
+    localStorage.setItem(`code-${problem.Id}`, JSON.stringify(value));
   };
 
   const testCases = problem.TestCases?.map((testCase) => ({

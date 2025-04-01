@@ -238,42 +238,40 @@ const ProblemsTable: React.FC<ProblemsTableProps> = ({ section }) => {
 
               return (
                 <tr
-                  key={problem.Id}
-                  className={`problem-row transition-all duration-300 rounded-lg ${
-                    idx % 2 === 1 ? "bg-dark-layer-1 text-[#abe4ed]" : "bg-dark-layer-2"
-                  } ${isHovered ? "z-10" : ""} ${
-                    hoveredRow && !isHovered ? "blur" : ""
-                  }`}
-                  onMouseEnter={() => setHoveredRow(problem.Id)}
-                  onMouseLeave={() => setHoveredRow(null)}
-                  onFocus={() => setHoveredRow(problem.Id)}
-                  onBlur={() => setHoveredRow(null)}
-                  tabIndex={0}
-                >
-                  <td className="px-6 py-4 text-white">{idx + 1}</td>
-                  <td
-                    className="px-6 py-4 hover:text-blue-600 cursor-pointer"
-                    onClick={() => setSelectedProblem({ problem, section })}
+                    key={problem.Id}
+                    className={`problem-row transition-all duration-250 rounded-lg ${
+                      idx % 2 === 1 ? "bg-dark-layer-1 text-[#abe4ed]" : "bg-dark-layer-2"
+                    } ${isHovered ? "scale-105 z-10" : "scale-100"}`}
+                    onMouseEnter={() => setHoveredRow(problem.Id)}
+                    onMouseLeave={() => setHoveredRow(null)}
+                    onFocus={() => setHoveredRow(problem.Id)}
+                    onBlur={() => setHoveredRow(null)}
+                    tabIndex={0}
                   >
-                    {problem.Title}
-                  </td>
-                  <td className={`px-6 py-4`}>
-                    <span
-                      className={`inline-block px-2 py-1 rounded-full text-xs font-semibold ${difficultyColor} ${
-                        problem.Difficulty === "Easy"
-                          ? "bg-green-500/20"
-                          : problem.Difficulty === "Medium"
-                          ? "bg-yellow-500/20"
-                          : "bg-pink-500/20"
-                      }`}
+                    <td className="px-6 py-4 text-white">{idx + 1}</td>
+                    <td
+                      className="px-6 py-4 hover:text-blue-600 cursor-pointer"
+                      onClick={() => setSelectedProblem({ problem, section })}
                     >
-                      {problem.Difficulty}
-                    </span>
-                  </td>
-                  <td className="px-6 py-4">
-                    {isSolved && <span className="text-green-400">✓</span>}
-                  </td>
-                </tr>
+                      {problem.Title}
+                    </td>
+                    <td className={`px-6 py-4`}>
+                      <span
+                        className={`inline-block px-2 py-1 rounded-full text-xs font-semibold ${difficultyColor} ${
+                          problem.Difficulty === "Easy"
+                            ? "bg-green-500/20"
+                            : problem.Difficulty === "Medium"
+                            ? "bg-yellow-500/20"
+                            : "bg-pink-500/20"
+                        }`}
+                      >
+                        {problem.Difficulty}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4">
+                      {isSolved && <span className="text-green-400">✓</span>}
+                    </td>
+                  </tr>
               );
             })}
           </tbody>
@@ -285,7 +283,7 @@ const ProblemsTable: React.FC<ProblemsTableProps> = ({ section }) => {
         initial={{ opacity: 0, x: 50 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.5 }}
-        className="w-1/4 max-h-[35vh] overflow-y-auto bg-dark-layer-2 p-6 rounded-lg shadow-lg ml-6"
+        className="w-1/4 max-h-[35vh] overflow-y-auto bg-dark-layer-2 p-6 rounded-lg shadow-lg ml-6 overflow-y-hidden"
       >
         <h2 className="text-xl font-semibold text-white mb-4">Current Progress</h2>
 
