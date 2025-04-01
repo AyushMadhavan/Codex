@@ -1,11 +1,14 @@
 "use client";
 
 import { db } from "@/firebaseConfig";
-import { collection, getDocs } from "firebase/firestore";
+import { collection, getDocs, doc, getDoc, setDoc } from "firebase/firestore";
 import React, { useEffect, useState } from "react";
 import Workspace from "../Workspace/Workspace";
 import { DBProblem } from "@/utils/types/problem";
 import dynamic from "next/dynamic";
+import { useAuthState } from "react-firebase-hooks/auth";
+import { auth } from "@/firebaseConfig";
+import { motion, AnimatePresence } from "framer-motion";
 
 // Dynamically import Lottie with SSR disabled
 const Lottie = dynamic(() => import("lottie-react"), {
@@ -18,18 +21,48 @@ interface ProblemsTableProps {
   section: string;
 }
 
+interface UserStats {
+  userId: string;
+  email: string;
+  totalSolved: number;
+  easySolved: number;
+  mediumSolved: number;
+  hardSolved: number;
+}
+
 const ProblemsTable: React.FC<ProblemsTableProps> = ({ section }) => {
   const [problems, setProblems] = useState<DBProblem[]>([]);
-  const [loading, setLoading] = useState(true); // Tracks data fetching
-  const [minimumDelayElapsed, setMinimumDelayElapsed] = useState(false); // Tracks 5-second delay
+  const [loading, setLoading] = useState(true);
+  const [minimumDelayElapsed, setMinimumDelayElapsed] = useState(false);
   const [selectedProblem, setSelectedProblem] = useState<{
     problem: DBProblem;
     section: string;
   } | null>(null);
   const [hoveredRow, setHoveredRow] = useState<string | null>(null);
+  const [user] = useAuthState(auth);
+  const [solvedProblems, setSolvedProblems] = useState<Set<string>>(new Set());
+  const [currentUserStats, setCurrentUserStats] = useState<UserStats | null>(null);
 
+  // Create user document in Firestore if it doesn't exist
   useEffect(() => {
-    // Fetch problems from Firestore
+    if (user) {
+      const createUserInFirestore = async () => {
+        try {
+          await setDoc(doc(db, "users", user.uid), {
+            email: user.email || "Unknown User",
+            createdAt: new Date(),
+          });
+          console.log("User created in Firestore:", user.uid);
+        } catch (error) {
+          console.error("Error creating user in Firestore:", error);
+        }
+      };
+      createUserInFirestore();
+    }
+  }, [user]);
+
+  // Fetch problems and solved problems
+  useEffect(() => {
     const fetchProblems = async () => {
       try {
         const problemsCollection = collection(db, "Sections", section, "problems");
@@ -49,12 +82,9 @@ const ProblemsTable: React.FC<ProblemsTableProps> = ({ section }) => {
             starterCode: data.starterCode || "",
             Example: data.Example || [],
           };
-
-          console.log(`Problem ID ${doc.id}:`, problemData);
           return problemData;
         });
 
-        // Sort problems by difficulty: Easy -> Medium -> Hard
         const sortedProblems = problemsData.sort((a, b) => {
           const difficultyOrder: { [key: string]: number } = {
             Easy: 1,
@@ -62,34 +92,114 @@ const ProblemsTable: React.FC<ProblemsTableProps> = ({ section }) => {
             Hard: 3,
             Unknown: 4,
           };
-
-          const orderA = difficultyOrder[a.Difficulty] || 4;
-          const orderB = difficultyOrder[b.Difficulty] || 4;
-
-          return orderA - orderB;
+          return (difficultyOrder[a.Difficulty] || 4) - (difficultyOrder[b.Difficulty] || 4);
         });
 
+        console.log("Fetched problems:", sortedProblems); // Debug log
         setProblems(sortedProblems);
       } catch (error) {
         console.error("Error fetching problems:", error);
-      } finally {
-        setLoading(false); // Data fetching is complete
       }
     };
 
-    // Start fetching problems
-    fetchProblems();
+    const fetchSolvedProblems = async () => {
+      if (!user) {
+        setSolvedProblems(new Set());
+        return;
+      }
 
-    // Set a 5-second minimum delay
+      try {
+        const solvedProblemsRef = collection(db, "users", user.uid, "solvedProblems");
+        const snapshot = await getDocs(solvedProblemsRef);
+        const solvedSet = new Set<string>();
+
+        snapshot.forEach((doc) => {
+          const data = doc.data();
+          console.log("Solved problem data:", data); // Debug log
+          if (data.section === section) {
+            solvedSet.add(data.problemId);
+          }
+        });
+
+        console.log("Solved problems:", Array.from(solvedSet)); // Debug log
+        setSolvedProblems(solvedSet);
+      } catch (error) {
+        console.error("Error fetching solved problems:", error);
+      }
+    };
+
+    const loadData = async () => {
+      await Promise.all([fetchProblems(), fetchSolvedProblems()]);
+      setLoading(false);
+    };
+
+    loadData();
+
     const delayTimer = setTimeout(() => {
-      setMinimumDelayElapsed(true); // 5 seconds have passed
+      setMinimumDelayElapsed(true);
     }, 2000);
 
-    // Cleanup the timer on component unmount
     return () => clearTimeout(delayTimer);
-  }, [section]);
+  }, [section, user]);
 
-  // Show loading state if either the data is still loading OR the 5-second delay hasn't elapsed
+  // Fetch current user's stats after problems are loaded
+  useEffect(() => {
+    const fetchUserStats = async () => {
+      if (problems.length === 0 || !user) return; // Wait until problems are loaded and user is authenticated
+
+      try {
+        const userId = user.uid;
+        const userDocRef = doc(db, "users", userId);
+        const userDoc = await getDoc(userDocRef);
+
+        if (!userDoc.exists()) {
+          console.log("User document does not exist in Firestore");
+          return;
+        }
+
+        const userData = userDoc.data();
+        const email = userData.email || "Unknown User";
+
+        const solvedProblemsRef = collection(db, "users", userId, "solvedProblems");
+        const solvedSnapshot = await getDocs(solvedProblemsRef);
+
+        let easySolved = 0;
+        let mediumSolved = 0;
+        let hardSolved = 0;
+
+        solvedSnapshot.forEach((doc) => {
+          const data = doc.data();
+          if (data.section === section) {
+            const problem = problems.find((p) => p.Id === data.problemId);
+            if (problem) {
+              if (problem.Difficulty === "Easy") easySolved++;
+              else if (problem.Difficulty === "Medium") mediumSolved++;
+              else if (problem.Difficulty === "Hard") hardSolved++;
+            }
+          }
+        });
+
+        const totalSolved = easySolved + mediumSolved + hardSolved;
+
+        const userStat: UserStats = {
+          userId,
+          email,
+          totalSolved,
+          easySolved,
+          mediumSolved,
+          hardSolved,
+        };
+
+        console.log("Current user stats:", userStat); // Debug log
+        setCurrentUserStats(userStat);
+      } catch (error) {
+        console.error("Error fetching user stats:", error);
+      }
+    };
+
+    fetchUserStats();
+  }, [problems, section, user]);
+
   if (loading || !minimumDelayElapsed) {
     return (
       <div className="flex items-center justify-center h-screen">
@@ -104,59 +214,138 @@ const ProblemsTable: React.FC<ProblemsTableProps> = ({ section }) => {
     return <Workspace problem={selectedProblem.problem} section={selectedProblem.section} />;
   }
 
+  // Calculate total problems by difficulty for the graphical representation
+  const totalEasy = problems.filter(p => p.Difficulty === "Easy").length;
+  const totalMedium = problems.filter(p => p.Difficulty === "Medium").length;
+  const totalHard = problems.filter(p => p.Difficulty === "Hard").length;
+
   return (
-    <div className="relative w-full flex justify-center mt-10">
-      <table className="text-sm text-left text-gray-500 max-w-4xl w-full">
-        <tbody>
-          {problems.map((problem, idx) => {
-            const difficultyColor =
-              problem.Difficulty === "Easy"
-                ? "text-dark-green-s"
-                : problem.Difficulty === "Medium"
-                ? "text-dark-yellow"
-                : "text-dark-pink";
+    <div className="flex w-full mt-10">
+      {/* Problem List */}
+      <div className="relative flex-1 flex justify-center">
+        <table className="text-sm text-left text-gray-500 max-w-4xl w-full">
+          <tbody>
+            {problems.map((problem, idx) => {
+              const difficultyColor =
+                problem.Difficulty === "Easy"
+                  ? "text-dark-green-s"
+                  : problem.Difficulty === "Medium"
+                  ? "text-dark-yellow"
+                  : "text-dark-pink";
 
-            const isHovered = hoveredRow === problem.Id;
+              const isHovered = hoveredRow === problem.Id;
+              const isSolved = solvedProblems.has(problem.Id);
 
-            return (
-              <tr
-                key={problem.Id}
-                className={`problem-row transition-all duration-300 rounded-lg ${
-                  idx % 2 === 1 ? "bg-dark-layer-1 text-[#abe4ed]" : "bg-dark-layer-2"
-                } ${isHovered ? "z-10" : ""} ${
-                  hoveredRow && !isHovered ? "blur" : ""
-                }`}
-                onMouseEnter={() => setHoveredRow(problem.Id)}
-                onMouseLeave={() => setHoveredRow(null)}
-                onFocus={() => setHoveredRow(problem.Id)}
-                onBlur={() => setHoveredRow(null)}
-                tabIndex={0}
-              >
-                <td className="px-6 py-4 text-white">{idx + 1}</td>
-                <td
-                  className="px-6 py-4 hover:text-blue-600 cursor-pointer"
-                  onClick={() => setSelectedProblem({ problem, section })}
+              return (
+                <tr
+                  key={problem.Id}
+                  className={`problem-row transition-all duration-300 rounded-lg ${
+                    idx % 2 === 1 ? "bg-dark-layer-1 text-[#abe4ed]" : "bg-dark-layer-2"
+                  } ${isHovered ? "z-10" : ""} ${
+                    hoveredRow && !isHovered ? "blur" : ""
+                  }`}
+                  onMouseEnter={() => setHoveredRow(problem.Id)}
+                  onMouseLeave={() => setHoveredRow(null)}
+                  onFocus={() => setHoveredRow(problem.Id)}
+                  onBlur={() => setHoveredRow(null)}
+                  tabIndex={0}
                 >
-                  {problem.Title}
-                </td>
-                <td className={`px-6 py-4`}>
-                  <span
-                    className={`inline-block px-2 py-1 rounded-full text-xs font-semibold ${difficultyColor} ${
-                      problem.Difficulty === "Easy"
-                        ? "bg-green-500/20"
-                        : problem.Difficulty === "Medium"
-                        ? "bg-yellow-500/20"
-                        : "bg-pink-500/20"
-                    }`}
+                  <td className="px-6 py-4 text-white">{idx + 1}</td>
+                  <td
+                    className="px-6 py-4 hover:text-blue-600 cursor-pointer"
+                    onClick={() => setSelectedProblem({ problem, section })}
                   >
-                    {problem.Difficulty}
-                  </span>
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+                    {problem.Title}
+                  </td>
+                  <td className={`px-6 py-4`}>
+                    <span
+                      className={`inline-block px-2 py-1 rounded-full text-xs font-semibold ${difficultyColor} ${
+                        problem.Difficulty === "Easy"
+                          ? "bg-green-500/20"
+                          : problem.Difficulty === "Medium"
+                          ? "bg-yellow-500/20"
+                          : "bg-pink-500/20"
+                      }`}
+                    >
+                      {problem.Difficulty}
+                    </span>
+                  </td>
+                  <td className="px-6 py-4">
+                    {isSolved && <span className="text-green-400">✓</span>}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Problem Completion Board */}
+      <motion.div
+        initial={{ opacity: 0, x: 50 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: 0.5 }}
+        className="w-1/4 max-h-[35vh] overflow-y-auto bg-dark-layer-2 p-6 rounded-lg shadow-lg ml-6"
+      >
+        <h2 className="text-xl font-semibold text-white mb-4">Current Progress</h2>
+
+        {/* Current User's Solved Problems Summary */}
+        {currentUserStats ? (
+          <div className="mb-6 p-4 bg-dark-layer-1 rounded-lg">
+            <div className="space-y-4">
+              {/* Easy Problems Bar */}
+              <div>
+                <div className="flex items-center justify-between text-sm text-gray-300">
+                  <span>Easy ({currentUserStats.easySolved}/{totalEasy})</span>
+                  <span>{currentUserStats.easySolved}</span>
+                </div>
+                <motion.div
+                  className="h-3 bg-green-500/20 rounded-full overflow-hidden"
+                  initial={{ width: 0 }}
+                  animate={{ width: `${(currentUserStats.easySolved / totalEasy) * 100}%` }}
+                  transition={{ duration: 1 }}
+                >
+                  <div className="h-full bg-green-500"></div>
+                </motion.div>
+              </div>
+
+              {/* Medium Problems Bar */}
+              <div>
+                <div className="flex items-center justify-between text-sm text-gray-300">
+                  <span>Medium ({currentUserStats.mediumSolved}/{totalMedium})</span>
+                  <span>{currentUserStats.mediumSolved}</span>
+                </div>
+                <motion.div
+                  className="h-3 bg-yellow-500/20 rounded-full overflow-hidden"
+                  initial={{ width: 0 }}
+                  animate={{ width: `${(currentUserStats.mediumSolved / totalMedium) * 100}%` }}
+                  transition={{ duration: 1 }}
+                >
+                  <div className="h-full bg-yellow-500"></div>
+                </motion.div>
+              </div>
+
+              {/* Hard Problems Bar */}
+              <div>
+                <div className="flex items-center justify-between text-sm text-gray-300">
+                  <span>Hard ({currentUserStats.hardSolved}/{totalHard})</span>
+                  <span>{currentUserStats.hardSolved}</span>
+                </div>
+                <motion.div
+                  className="h-3 bg-pink-500/20 rounded-full overflow-hidden"
+                  initial={{ width: 0 }}
+                  animate={{ width: `${(currentUserStats.hardSolved / totalHard) * 100}%` }}
+                  transition={{ duration: 1 }}
+                >
+                  <div className="h-full bg-pink-500"></div>
+                </motion.div>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <p className="text-gray-400">No stats available yet.</p>
+        )}
+      </motion.div>
     </div>
   );
 };

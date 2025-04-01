@@ -1,5 +1,5 @@
 // src/pages/workspace/[section]/[problemId]/index.tsx
-"use client";
+/*"use client";
 
 import { db } from "@/firebaseConfig";
 import { doc, getDoc } from "firebase/firestore";
@@ -80,4 +80,4 @@ const WorkspacePage = () => {
   return <Workspace problem={problem} />;
 };
 
-export default WorkspacePage;
+export default WorkspacePage;*/

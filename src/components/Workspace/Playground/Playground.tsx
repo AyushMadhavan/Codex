@@ -9,7 +9,8 @@ import { cpp } from "@codemirror/lang-cpp";
 import EditorFooter from "./EditorFooter";
 import { DBProblem } from "@/utils/types/problem";
 import { useAuthState } from "react-firebase-hooks/auth";
-import { auth } from "@/firebase/firebase";
+import { auth, db } from "@/firebaseConfig"; // Import db
+import { doc, setDoc } from "firebase/firestore"; // Firestore functions
 import { toast } from "react-toastify";
 import { useRouter } from "next/router";
 import axios from "axios";
@@ -33,6 +34,7 @@ type PlaygroundProps = {
   problem: DBProblem;
   setSuccess: React.Dispatch<React.SetStateAction<boolean>>;
   setSolved: React.Dispatch<React.SetStateAction<boolean>>;
+  section: string; // Add section prop to identify the section
 };
 
 export interface ISettings {
@@ -41,7 +43,7 @@ export interface ISettings {
   dropdownIsOpen: boolean;
 }
 
-const Playground: React.FC<PlaygroundProps> = ({ problem, setSuccess, setSolved }) => {
+const Playground: React.FC<PlaygroundProps> = ({ problem, setSuccess, setSolved, section }) => {
   const [activeTestCaseId, setActiveTestCaseId] = useState<number>(0);
   const [userCode, setUserCode] = useState<string>(problem.starterCode);
   const [fontSize, setFontSize] = useLocalStorage("lcc-fontSize", "16px");
@@ -87,7 +89,7 @@ const Playground: React.FC<PlaygroundProps> = ({ problem, setSuccess, setSolved 
         {
           source_code: userCode,
           language_id: selectedLanguage,
-          stdin: problem.TestCases[activeTestCaseId].input, // Access the input from TestCases
+          stdin: problem.TestCases[activeTestCaseId].input,
           base64_encoded: false,
         },
         {
@@ -124,14 +126,11 @@ const Playground: React.FC<PlaygroundProps> = ({ problem, setSuccess, setSolved 
 
       // Step 3: Process the Result
       if (result.status.id === 3) {
-        // Normalize the output by removing all whitespace and newlines
-        const output = result.stdout ? result.stdout.replace(/\s/g, '') : '';
-        // Access the expected output from problem.TestCases[activeTestCaseId].outputs
+        const output = result.stdout ? result.stdout.replace(/\s/g, "") : "";
         const expectedOutput = problem.TestCases[activeTestCaseId].outputs
-          ? problem.TestCases[activeTestCaseId].outputs.replace(/\s/g, '')
-          : '';
+          ? problem.TestCases[activeTestCaseId].outputs.replace(/\s/g, "")
+          : "";
 
-        // Log the raw and normalized outputs for debugging
         console.log("Raw Output:", result.stdout);
         console.log("Raw Expected Output:", problem.TestCases[activeTestCaseId].outputs);
         console.log("Normalized Output:", output);
@@ -139,7 +138,6 @@ const Playground: React.FC<PlaygroundProps> = ({ problem, setSuccess, setSolved 
 
         if (output === expectedOutput) {
           toast.success("Test Case Passed ✅", { position: "top-center" });
-          // Update the test case result
           setTestCaseResults((prev) => {
             const newResults = [...prev];
             newResults[activeTestCaseId] = true;
@@ -168,7 +166,21 @@ const Playground: React.FC<PlaygroundProps> = ({ problem, setSuccess, setSolved 
         toast.success("Congrats 🎉", { position: "top-center" });
         setSuccess(true);
         setSolved(true);
-        
+
+        // Update Firestore to mark the problem as solved for the user
+        if (user) {
+          const userId = user.uid;
+          const problemDocId = `${section}_${problem.Id}`; // e.g., "section1_problem11"
+          const solvedProblemRef = doc(db, "users", userId, "solvedProblems", problemDocId);
+
+          await setDoc(solvedProblemRef, {
+            section: section,
+            problemId: problem.Id,
+            solved: true,
+            solvedAt: new Date().toISOString(),
+          });
+        }
+
         confetti({
           particleCount: 150,
           spread: 100,
@@ -199,7 +211,6 @@ const Playground: React.FC<PlaygroundProps> = ({ problem, setSuccess, setSolved 
     localStorage.setItem(`code-${pid}`, JSON.stringify(value));
   };
 
-  // Parse test cases for display
   const testCases = problem.TestCases?.map((testCase) => ({
     input: testCase.input,
     outputs: testCase.outputs,
@@ -226,7 +237,6 @@ const Playground: React.FC<PlaygroundProps> = ({ problem, setSuccess, setSolved 
         </div>
 
         <div className="w-full px-5 overflow-auto">
-          {/* Test Case Buttons */}
           <div className="flex space-x-2 mb-4">
             {testCases.map((_, index) => (
               <button
@@ -247,7 +257,6 @@ const Playground: React.FC<PlaygroundProps> = ({ problem, setSuccess, setSolved 
             ))}
           </div>
 
-          {/* Display Test Case */}
           {testCases.length > 0 && (
             <div className="mt-4 bg-gray-800 p-4 rounded-lg">
               <div className="text-white mb-2">

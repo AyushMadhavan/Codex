@@ -15,7 +15,9 @@ const Workspace: React.FC<WorkspaceProps> = ({ problem, section }) => {
   const { width, height } = useWindowSize();
   const [success, setSuccess] = useState(false);
   const [solved, setSolved] = useState(false);
-  console.log("Section:", section, "Problem ID:", problem.Example);
+
+  // Log for debugging purposes
+  console.log("Section:", section, "Problem ID:", problem.Id);
 
   return (
     <Split
@@ -25,9 +27,9 @@ const Workspace: React.FC<WorkspaceProps> = ({ problem, section }) => {
       sizes={[50, 50]}
       gutterSize={10} // Set the gutter size to make it more visible
     >
-      <div className="bg-dark-layer-1 h-full mt-11  w-full overflow-y-hidden">
+      <div className="bg-dark-layer-1 h-full mt-10 w-full overflow-y-hidden">
         <Split
-          className="h-[79vh] w-full mt-11"
+          className="h-[calc(80vh)] w-full" // Adjusted height to account for topbar or navbar
           direction="vertical"
           sizes={[100]} // Single pane for now
           minSize={60}
@@ -40,8 +42,14 @@ const Workspace: React.FC<WorkspaceProps> = ({ problem, section }) => {
           />
         </Split>
       </div>
-      <div className="bg-dark-fill-2 h-full w-full ">
-        <Playground problem={problem} setSuccess={setSuccess} setSolved={setSolved} />
+      <div className="bg-dark-fill-2 h-full w-full">
+        {/* Pass the section prop to Playground */}
+        <Playground
+          problem={problem}
+          setSuccess={setSuccess}
+          setSolved={setSolved}
+          section={section}
+        />
         {success && (
           <Confetti
             gravity={0.3}

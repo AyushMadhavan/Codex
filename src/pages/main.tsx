@@ -7,10 +7,11 @@ import Slider from "react-slick";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 import ProblemsTable from "@/components/ProblemsTable/ProblemsTable";
+import { color } from "framer-motion";
 
 const HomePage: React.FC = () => {
   const [showProblemsTable, setShowProblemsTable] = useState(false);
-  const router = useRouter();
+  // const router = useRouter();
   const [selectedSection, setSelectedSection] = useState<string | null>(null);
 
   const settings = {
@@ -81,7 +82,7 @@ const HomePage: React.FC = () => {
                 <div
                   key={index}
                   onClick={() => handleClick(item.section)}
-                  className="flex items-center justify-between h-11 w-full bg-dark-layer-2/50 backdrop-blur-lg border-b border-dark-divider-border-2/50"
+                  className="flex items-center justify-between h-11 w-full bg-black backdrop-blur-lg  "
                 >
                   <div className="relative">
                     <Image
