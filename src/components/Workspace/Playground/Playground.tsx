@@ -291,7 +291,7 @@ const Playground: React.FC<PlaygroundProps> = ({ problem, setSuccess, setSolved,
         </div>
       </Split>
 
-      <EditorFooter handleSubmit={handleSubmit} />
+      <EditorFooter handleSubmit={handleSubmit} problem={problem} />
     </div>
   );
 };

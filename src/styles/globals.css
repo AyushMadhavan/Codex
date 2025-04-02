@@ -145,3 +145,191 @@ code {
   color: white;
   font-size: 1rem;
 }
+/* Chatbox container */
+.chatbox {
+  background: linear-gradient(145deg, #1e293b, #2d3748);
+  border: 1px solid #4b5563;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  animation: slideIn 0.3s ease-out;
+}
+
+/* Slide-in animation for chatbox */
+@keyframes slideIn {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Chat messages container */
+.chat-messages {
+  scrollbar-width: thin;
+  scrollbar-color: #4b5563 #1e293b;
+}
+
+.chat-messages::-webkit-scrollbar {
+  width: 6px;
+}
+
+.chat-messages::-webkit-scrollbar-track {
+  background: #1e293b;
+}
+
+.chat-messages::-webkit-scrollbar-thumb {
+  background-color: #4b5563;
+  border-radius: 3px;
+}
+
+/* Message styling */
+.message {
+  transition: all 0.2s ease-in-out;
+  animation: fadeIn 0.3s ease-in;
+}
+
+.message.user {
+  background: linear-gradient(145deg, #10b981, #059669);
+  border: 1px solid #10b981;
+  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.2);
+}
+
+.message.ai {
+  background: linear-gradient(145deg, #374151, #4b5563);
+  border: 1px solid #4b5563;
+  box-shadow: 0 2px 8px rgba(75, 85, 99, 0.2);
+}
+
+/* Fade-in animation for messages */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Input area */
+.chat-input {
+  background: #1e293b;
+  border-top: 1px solid #4b5563;
+}
+
+.chat-input input {
+  background: #2d3748;
+  border: 1px solid #4b5563;
+  transition: all 0.2s ease-in-out;
+}
+
+.chat-input input:focus {
+  border-color: #10b981;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+}
+
+.chat-input button {
+  background: linear-gradient(145deg, #10b981, #059669);
+  border: none;
+  transition: all 0.2s ease-in-out;
+}
+
+.chat-input button:hover {
+  background: linear-gradient(145deg, #059669, #047857);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+}
+
+.chat-input button:disabled {
+  background: #4b5563;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Thinking message */
+.thinking {
+  background: #374151;
+  color: #9ca3af;
+  font-style: italic;
+}
+/* AI Button Styling */
+.ai-button {
+  background: linear-gradient(145deg, #3b82f6, #1d4ed8);
+  color: white;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 10px rgba(59, 130, 246, 0.3);
+  animation: pulse 2s infinite ease-in-out;
+}
+
+.ai-button:hover {
+  background: linear-gradient(145deg, #1d4ed8, #1e40af);
+  transform: scale(1.05);
+  box-shadow: 0 4px 15px rgba(59, 130, 246, 0.5);
+}
+
+/* Pulse animation for the AI button */
+@keyframes pulse {
+  0% {
+    box-shadow: 0 2px 10px rgba(59, 130, 246, 0.3);
+  }
+  50% {
+    box-shadow: 0 2px 15px rgba(59, 130, 246, 0.5);
+  }
+  100% {
+    box-shadow: 0 2px 10px rgba(59, 130, 246, 0.3);
+  }
+}
+/* macOS-style window expansion animation */
+.chatbox {
+  background: linear-gradient(145deg, #1e293b, #2d3748);
+  border: 1px solid #4b5563;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  transform-origin: bottom left; /* Start the animation from the bottom-left (near the AI button) */
+  animation: macExpand 0.4s ease-out forwards;
+}
+
+/* macOS window expansion animation */
+@keyframes macExpand {
+  0% {
+    transform: scale(0.1) translateY(100%);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(0.5) translateY(50%);
+    opacity: 0.5;
+  }
+  100% {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+}
+
+/* macOS window collapse animation (when closing) */
+.chatbox-closing {
+  animation: macCollapse 0.3s ease-in forwards;
+}
+
+@keyframes macCollapse {
+  0% {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.5) translateY(50%);
+    opacity: 0.5;
+  }
+  100% {
+    transform: scale(0.1) translateY(100%);
+    opacity: 0;
+  }
+}
