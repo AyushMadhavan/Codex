@@ -19,6 +19,7 @@ import animationData from "./../../amimation/a.json";
 
 interface ProblemsTableProps {
   section: string;
+  goBack: () => void;
 }
 
 interface UserStats {
@@ -30,7 +31,7 @@ interface UserStats {
   hardSolved: number;
 }
 
-const ProblemsTable: React.FC<ProblemsTableProps> = ({ section }) => {
+const ProblemsTable: React.FC<ProblemsTableProps> = ({ section, goBack }) => {
   const [problems, setProblems] = useState<DBProblem[]>([]);
   const [loading, setLoading] = useState(true);
   const [minimumDelayElapsed, setMinimumDelayElapsed] = useState(false);
@@ -202,7 +203,7 @@ const ProblemsTable: React.FC<ProblemsTableProps> = ({ section }) => {
 
   if (loading || !minimumDelayElapsed) {
     return (
-      <div className="flex items-center justify-center h-screen">
+      <div className="flex items-center justify-center h-screen ">
         <div className="w-48 h-48">
           <Lottie animationData={animationData} loop={true} />
         </div>
@@ -211,7 +212,7 @@ const ProblemsTable: React.FC<ProblemsTableProps> = ({ section }) => {
   }
 
   if (selectedProblem) {
-    return <Workspace problem={selectedProblem.problem} section={selectedProblem.section} />;
+    return <Workspace problem={selectedProblem.problem} section={selectedProblem.section} goBack={() => setSelectedProblem(null)} />;
   }
 
   // Calculate total problems by difficulty for the graphical representation
@@ -220,24 +221,33 @@ const ProblemsTable: React.FC<ProblemsTableProps> = ({ section }) => {
   const totalHard = problems.filter(p => p.Difficulty === "Hard").length;
 
   return (
-    <div className="flex w-full mt-10">
-      {/* Problem List */}
-      <div className="relative flex-1 flex justify-center">
-        <table className="text-sm text-left text-gray-500 max-w-4xl w-full">
-          <tbody>
-            {problems.map((problem, idx) => {
-              const difficultyColor =
-                problem.Difficulty === "Easy"
-                  ? "text-dark-green-s"
-                  : problem.Difficulty === "Medium"
-                  ? "text-dark-yellow"
-                  : "text-dark-pink";
+    <>
+      <button
+        onClick={goBack} // Call goBack to reset to problem list
+        className="absolute top-4 left-4 bg-transparent text-white text-lg px-4 py-2 rounded-md hover:bg-gray-600/20 transition"
+      >
+   <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" fill="currentColor" className="bi bi-arrow-left-circle" viewBox="0 0 16 16">
+  <path fill-rule="evenodd" d="M1 8a7 7 0 1 0 14 0A7 7 0 0 0 1 8m15 0A8 8 0 1 1 0 8a8 8 0 0 1 16 0m-4.5-.5a.5.5 0 0 1 0 1H5.707l2.147 2.146a.5.5 0 0 1-.708.708l-3-3a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L5.707 7.5z"/>
+</svg>
+      </button>
+      <div className="flex w-full mt-10">
+        {/* Problem List */}
+        <div className="relative flex-1 flex justify-center">
+          <table className="text-sm text-left text-gray-500 max-w-4xl w-full">
+            <tbody>
+              {problems.map((problem, idx) => {
+                const difficultyColor =
+                  problem.Difficulty === "Easy"
+                    ? "text-dark-green-s"
+                    : problem.Difficulty === "Medium"
+                    ? "text-dark-yellow"
+                    : "text-dark-pink";
 
-              const isHovered = hoveredRow === problem.Id;
-              const isSolved = solvedProblems.has(problem.Id);
+                const isHovered = hoveredRow === problem.Id;
+                const isSolved = solvedProblems.has(problem.Id);
 
-              return (
-                <tr
+                return (
+                  <tr
                     key={problem.Id}
                     className={`problem-row transition-all duration-250 rounded-lg ${
                       idx % 2 === 1 ? "bg-dark-layer-1 text-[#abe4ed]" : "bg-dark-layer-2"
@@ -272,79 +282,80 @@ const ProblemsTable: React.FC<ProblemsTableProps> = ({ section }) => {
                       {isSolved && <span className="text-green-400">✓</span>}
                     </td>
                   </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
 
-      {/* Problem Completion Board */}
-      <motion.div
-        initial={{ opacity: 0, x: 50 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 0.5 }}
-        className="w-1/4 max-h-[35vh] overflow-y-auto bg-dark-layer-2 p-6 rounded-lg shadow-lg ml-6 overflow-y-hidden"
-      >
-        <h2 className="text-xl font-semibold text-white mb-4">Current Progress</h2>
+        {/* Problem Completion Board */}
+        <motion.div
+          initial={{ opacity: 0, x: 50 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.5 }}
+          className="w-1/4 max-h-[35vh] overflow-y-auto bg-dark-layer-2 p-6 rounded-lg shadow-lg ml-6 overflow-y-hidden"
+        >
+          <h2 className="text-xl font-semibold text-white mb-4">Current Progress</h2>
 
-        {/* Current User's Solved Problems Summary */}
-        {currentUserStats ? (
-          <div className="mb-6 p-4 bg-dark-layer-1 rounded-lg">
-            <div className="space-y-4">
-              {/* Easy Problems Bar */}
-              <div>
-                <div className="flex items-center justify-between text-sm text-gray-300">
-                  <span>Easy ({currentUserStats.easySolved}/{totalEasy})</span>
-                  <span>{currentUserStats.easySolved}</span>
+          {/* Current User's Solved Problems Summary */}
+          {currentUserStats ? (
+            <div className="mb-6 p-4 bg-dark-layer-1 rounded-lg">
+              <div className="space-y-4">
+                {/* Easy Problems Bar */}
+                <div>
+                  <div className="flex items-center justify-between text-sm text-gray-300">
+                    <span>Easy ({currentUserStats.easySolved}/{totalEasy})</span>
+                    <span>{currentUserStats.easySolved}</span>
+                  </div>
+                  <motion.div
+                    className="h-3 bg-green-500/20 rounded-full overflow-hidden"
+                    initial={{ width: 0 }}
+                    animate={{ width: `${(currentUserStats.easySolved / totalEasy) * 100}%` }}
+                    transition={{ duration: 1 }}
+                  >
+                    <div className="h-full bg-green-500"></div>
+                  </motion.div>
                 </div>
-                <motion.div
-                  className="h-3 bg-green-500/20 rounded-full overflow-hidden"
-                  initial={{ width: 0 }}
-                  animate={{ width: `${(currentUserStats.easySolved / totalEasy) * 100}%` }}
-                  transition={{ duration: 1 }}
-                >
-                  <div className="h-full bg-green-500"></div>
-                </motion.div>
-              </div>
 
-              {/* Medium Problems Bar */}
-              <div>
-                <div className="flex items-center justify-between text-sm text-gray-300">
-                  <span>Medium ({currentUserStats.mediumSolved}/{totalMedium})</span>
-                  <span>{currentUserStats.mediumSolved}</span>
+                {/* Medium Problems Bar */}
+                <div>
+                  <div className="flex items-center justify-between text-sm text-gray-300">
+                    <span>Medium ({currentUserStats.mediumSolved}/{totalMedium})</span>
+                    <span>{currentUserStats.mediumSolved}</span>
+                  </div>
+                  <motion.div
+                    className="h-3 bg-yellow-500/20 rounded-full overflow-hidden"
+                    initial={{ width: 0 }}
+                    animate={{ width: `${(currentUserStats.mediumSolved / totalMedium) * 100}%` }}
+                    transition={{ duration: 1 }}
+                  >
+                    <div className="h-full bg-yellow-500"></div>
+                  </motion.div>
                 </div>
-                <motion.div
-                  className="h-3 bg-yellow-500/20 rounded-full overflow-hidden"
-                  initial={{ width: 0 }}
-                  animate={{ width: `${(currentUserStats.mediumSolved / totalMedium) * 100}%` }}
-                  transition={{ duration: 1 }}
-                >
-                  <div className="h-full bg-yellow-500"></div>
-                </motion.div>
-              </div>
 
-              {/* Hard Problems Bar */}
-              <div>
-                <div className="flex items-center justify-between text-sm text-gray-300">
-                  <span>Hard ({currentUserStats.hardSolved}/{totalHard})</span>
-                  <span>{currentUserStats.hardSolved}</span>
+                {/* Hard Problems Bar */}
+                <div>
+                  <div className="flex items-center justify-between text-sm text-gray-300">
+                    <span>Hard ({currentUserStats.hardSolved}/{totalHard})</span>
+                    <span>{currentUserStats.hardSolved}</span>
+                  </div>
+                  <motion.div
+                    className="h-3 bg-pink-500/20 rounded-full overflow-hidden"
+                    initial={{ width: 0 }}
+                    animate={{ width: `${(currentUserStats.hardSolved / totalHard) * 100}%` }}
+                    transition={{ duration: 1 }}
+                  >
+                    <div className="h-full bg-pink-500"></div>
+                  </motion.div>
                 </div>
-                <motion.div
-                  className="h-3 bg-pink-500/20 rounded-full overflow-hidden"
-                  initial={{ width: 0 }}
-                  animate={{ width: `${(currentUserStats.hardSolved / totalHard) * 100}%` }}
-                  transition={{ duration: 1 }}
-                >
-                  <div className="h-full bg-pink-500"></div>
-                </motion.div>
               </div>
             </div>
-          </div>
-        ) : (
-          <p className="text-gray-400">No stats available yet.</p>
-        )}
-      </motion.div>
-    </div>
+          ) : (
+            <p className="text-gray-400">No stats available yet.</p>
+          )}
+        </motion.div>
+      </div>
+    </>
   );
 };
 

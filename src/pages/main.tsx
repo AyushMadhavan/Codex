@@ -11,7 +11,6 @@ import { color } from "framer-motion";
 
 const HomePage: React.FC = () => {
   const [showProblemsTable, setShowProblemsTable] = useState(false);
-  // const router = useRouter();
   const [selectedSection, setSelectedSection] = useState<string | null>(null);
 
   const settings = {
@@ -38,6 +37,11 @@ const HomePage: React.FC = () => {
     console.log("Selected Section:", sectionId);
     setSelectedSection(sectionId);
     setShowProblemsTable(true);
+  };
+
+  const handleGoBack = () => {
+    setShowProblemsTable(false);
+    setSelectedSection(null); // Optional: Reset the selected section
   };
 
   return (
@@ -114,10 +118,10 @@ const HomePage: React.FC = () => {
                 section: "section1",
               },
               {
-                title: "Basic Maths Problems",
-                description: "Enhance your mathematical skills with fundamental problem-solving questions.",
-                image: "/maths.png",
-                section: "section4",
+                title: "Arrays and hashing",
+                description: "Solve real-world problems using programming logic and scenarios.",
+                image: "/senario.webp",
+                section: "section5",
               },
               {
                 title: "Stack & Queues",
@@ -126,10 +130,10 @@ const HomePage: React.FC = () => {
                 section: "section2",
               },
               {
-                title: "Arrays and hashing",
-                description: "Solve real-world problems using programming logic and scenarios.",
-                image: "/senario.webp",
-                section: "section5",
+                title: "Basic Maths Problems",
+                description: "Enhance your mathematical skills with fundamental problem-solving questions.",
+                image: "/maths.png",
+                section: "section4",
               },
               {
                 title: "Tree & Graph",
@@ -167,7 +171,7 @@ const HomePage: React.FC = () => {
           </div>
         </div>
       ) : (
-        <ProblemsTable section={selectedSection!} />
+        <ProblemsTable section={selectedSection!} goBack={handleGoBack} />
       )}
     </div>
   );
