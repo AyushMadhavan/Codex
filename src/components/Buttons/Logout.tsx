@@ -10,7 +10,7 @@ const Logout: React.FC = () => {
 		signOut();
 	};
 	return (
-		<button className='bg-dark-fill-3 py-1.5 px-3 cursor-pointer rounded text-brand-oliv' onClick={handleLogout}>
+		<button className='relative bg-gradient-to-r from-[#2596be] to-[#6B8E23] text-white px-6 py-2 rounded-lg text-sm font-semibold shadow-md transition-all duration-300 ease-in-out hover:shadow-lg hover:scale-105 hover:from-[#6B8E23] hover:to-[#2596be] focus:outline-none focus:ring-2 focus:ring-[#2596be] focus:ring-opacity-50' onClick={handleLogout}>
 			<FiLogOut />
 		</button>
 	);

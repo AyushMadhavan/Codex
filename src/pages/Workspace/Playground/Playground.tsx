@@ -4,10 +4,13 @@ import Split from "react-split";
 import CodeMirror from "@uiw/react-codemirror";
 import { vscodeDark } from "@uiw/codemirror-theme-vscode";
 import { javascript } from "@codemirror/lang-javascript";
+import { python } from "@codemirror/lang-python";
+import { cpp } from "@codemirror/lang-cpp";
 import EditorFooter from "./EditorFooter";
 import { DBProblem } from "@/utils/types/problem";
 import { useAuthState } from "react-firebase-hooks/auth";
-import { auth } from "@/firebase/firebase";
+import { auth, db } from "@/firebaseConfig";
+import { doc, setDoc } from "firebase/firestore";
 import { toast } from "react-toastify";
 import { useRouter } from "next/router";
 import axios from "axios";
@@ -31,6 +34,7 @@ type PlaygroundProps = {
   problem: DBProblem;
   setSuccess: React.Dispatch<React.SetStateAction<boolean>>;
   setSolved: React.Dispatch<React.SetStateAction<boolean>>;
+  section: string;
 };
 
 export interface ISettings {
@@ -39,7 +43,7 @@ export interface ISettings {
   dropdownIsOpen: boolean;
 }
 
-const Playground: React.FC<PlaygroundProps> = ({ problem, setSuccess, setSolved }) => {
+const Playground: React.FC<PlaygroundProps> = ({ problem, setSuccess, setSolved, section }) => {
   const [activeTestCaseId, setActiveTestCaseId] = useState<number>(0);
   const [userCode, setUserCode] = useState<string>(problem.starterCode);
   const [fontSize, setFontSize] = useLocalStorage("lcc-fontSize", "16px");
@@ -48,16 +52,58 @@ const Playground: React.FC<PlaygroundProps> = ({ problem, setSuccess, setSolved 
     settingsModalIsOpen: false,
     dropdownIsOpen: false,
   });
-
   const [language, setLanguage] = useState<string>("javascript");
   const [user] = useAuthState(auth);
   const {
     query: { pid },
   } = useRouter();
 
+  // Track the status of each test case (true = passed, false = failed, null = not yet run)
+  const [testCaseResults, setTestCaseResults] = useState<(boolean | null)[]>(
+    new Array(problem.TestCases.length).fill(null)
+  );
+
   const languageMap = {
     javascript: { id: 63, extension: javascript() },
+    python: { id: 71, extension: python() },
+    cpp: { id: 54, extension: cpp() },
+    c: { id: 50, extension: cpp() },
   };
+
+  // Clear code editor when the problem changes
+  useEffect(() => {
+    console.log("Problem changed. New problem ID:", problem.Id);
+    // Reset userCode to the new problem's starterCode
+    setUserCode(problem.starterCode);
+    // Clear localStorage for the current problem's code
+    console.log("Clearing localStorage for key:", `code-${problem.Id}`);
+    localStorage.removeItem(`code-${problem.Id}`);
+    // Reset test case results for the new problem
+    setTestCaseResults(new Array(problem.TestCases.length).fill(null));
+    setActiveTestCaseId(0); // Reset to the first test case
+  }, [problem.Id]); // Trigger when the problem ID changes
+
+  // Clear code editor and localStorage on logout or user change
+  useEffect(() => {
+    console.log("User state changed. User:", user);
+    if (!user) {
+      // When user logs out, reset the code editor to the starter code
+      console.log("User logged out. Resetting code editor to starter code.");
+      setUserCode(problem.starterCode);
+      // Clear all code-related localStorage entries
+      Object.keys(localStorage).forEach((key) => {
+        if (key.startsWith("code-")) {
+          console.log("Clearing localStorage key:", key);
+          localStorage.removeItem(key);
+        }
+      });
+    } else {
+      // When a user logs in, load their saved code or use the starter code
+      console.log("User logged in. Loading saved code for problem ID:", problem.Id);
+      const code = localStorage.getItem(`code-${problem.Id}`);
+      setUserCode(code ? JSON.parse(code) : problem.starterCode);
+    }
+  }, [user, problem.Id, problem.starterCode]); // Trigger when the user or problem ID changes
 
   const handleSubmit = async () => {
     if (!user) {
@@ -78,7 +124,7 @@ const Playground: React.FC<PlaygroundProps> = ({ problem, setSuccess, setSolved 
         {
           source_code: userCode,
           language_id: selectedLanguage,
-          stdin: problem.TestCases[activeTestCaseId], // Pass the current test case input
+          stdin: problem.TestCases[activeTestCaseId].input,
           base64_encoded: false,
         },
         {
@@ -90,7 +136,7 @@ const Playground: React.FC<PlaygroundProps> = ({ problem, setSuccess, setSolved 
         }
       );
 
-      const token = submitResponse.data.token; // Now TypeScript knows `data` has a `token` field
+      const token = submitResponse.data.token;
       console.log("Submission Token:", token);
 
       // Step 2: Poll for Result (GET /submissions/{token})
@@ -107,31 +153,69 @@ const Playground: React.FC<PlaygroundProps> = ({ problem, setSuccess, setSolved 
         return resultResponse.data;
       };
 
-      let result: Judge0Result; // Explicitly type `result`
+      let result: Judge0Result;
       do {
         await new Promise((resolve) => setTimeout(resolve, 2000));
         result = await getResult();
-      } while (result.status.id < 3); // Now TypeScript knows `result.status.id` exists
+      } while (result.status.id < 3);
 
       // Step 3: Process the Result
       if (result.status.id === 3) {
-        const output = result.stdout?.trim(); // Now TypeScript knows `result.stdout` is a string or undefined
-        const expectedOutput = problem.outputs[activeTestCaseId]?.trim();
+        const output = result.stdout ? result.stdout.replace(/\s/g, "") : "";
+        const expectedOutput = problem.TestCases[activeTestCaseId].outputs
+          ? problem.TestCases[activeTestCaseId].outputs.replace(/\s/g, "")
+          : "";
+
+        console.log("Raw Output:", result.stdout);
+        console.log("Raw Expected Output:", problem.TestCases[activeTestCaseId].outputs);
+        console.log("Normalized Output:", output);
+        console.log("Normalized Expected Output:", expectedOutput);
+
         if (output === expectedOutput) {
           toast.success("Test Case Passed ✅", { position: "top-center" });
-          setSuccess(true);
-          setSolved(true);
-          confetti({
-            particleCount: 150,
-            spread: 100,
-            origin: { y: 0.6 },
+          setTestCaseResults((prev) => {
+            const newResults = [...prev];
+            newResults[activeTestCaseId] = true;
+            return newResults;
           });
         } else {
           toast.error("Test Case Failed ❌", { position: "top-center" });
+          setTestCaseResults((prev) => {
+            const newResults = [...prev];
+            newResults[activeTestCaseId] = false;
+            return newResults;
+          });
         }
-        console.log("Output:", output);
       } else {
         toast.error("Test Case Failed ❌", { position: "top-center" });
+        setTestCaseResults((prev) => {
+          const newResults = [...prev];
+          newResults[activeTestCaseId] = false;
+          return newResults;
+        });
+      }
+
+      // Step 4: Check if all test cases have passed
+      const allTestCasesPassed = testCaseResults.every((result) => result === true);
+      if (allTestCasesPassed) {
+        toast.success("Congrats 🎉", { position: "top-center" });
+        setSuccess(true);
+        setSolved(true);
+
+        // Update Firestore to mark the problem as solved for the user
+        if (user) {
+          const userId = user.uid;
+          const problemDocId = `${section}_${problem.Id}`;
+          const solvedProblemRef = doc(db, "users", userId, "solvedProblems", problemDocId);
+
+          await setDoc(solvedProblemRef, {
+            section: section,
+            problemId: problem.Id,
+            solved: true,
+            solvedAt: new Date().toISOString(),
+          });
+        }
+        
       }
     } catch (error) {
       toast.error("Error submitting code", { position: "top-center" });
@@ -143,31 +227,27 @@ const Playground: React.FC<PlaygroundProps> = ({ problem, setSuccess, setSolved 
     return languageMap[language as keyof typeof languageMap]?.extension || javascript();
   };
 
-  useEffect(() => {
-    const code = localStorage.getItem(`code-${pid}`);
-    if (user) {
-      setUserCode(code ? JSON.parse(code) : problem.starterCode);
-    } else {
-      setUserCode(problem.starterCode);
-    }
-  }, [pid, user, problem.starterCode]);
-
   const onChange = (value: string) => {
     setUserCode(value);
-    localStorage.setItem(`code-${pid}`, JSON.stringify(value));
+    localStorage.setItem(`code-${problem.Id}`, JSON.stringify(value));
   };
 
-  // Parse test cases for display
   const testCases = problem.TestCases?.map((testCase) => ({
     input: testCase.input,
     outputs: testCase.outputs,
   })) || [];
+
   return (
-    <div className="flex flex-col bg-dark-layer-1 relative overflow-x-hidden">
+    <div className="flex flex-col bg-dark-layer-1 relative h-full w-full">
       <PreferenceNav settings={settings} setSettings={setSettings} setLanguage={setLanguage} />
 
-      <Split className="h-[calc(100vh-94px)]" direction="vertical" sizes={[60, 40]} minSize={60}>
-        <div className="w-full overflow-auto">
+      <Split
+        className="h-[calc(100vh-120px)] w-full"
+        direction="vertical"
+        sizes={[60, 40]}
+        minSize={60}
+      >
+        <div className="w-full h-full overflow-auto">
           <CodeMirror
             value={userCode}
             theme={vscodeDark}
@@ -178,36 +258,40 @@ const Playground: React.FC<PlaygroundProps> = ({ problem, setSuccess, setSolved 
         </div>
 
         <div className="w-full px-5 overflow-auto">
-          {/* Test Case Buttons */}
           <div className="flex space-x-2 mb-4">
             {testCases.map((_, index) => (
               <button
                 key={index}
                 onClick={() => setActiveTestCaseId(index)}
-                className={`px-4 py-2 rounded-md ${
+                className={`px-4 py-2 rounded-md flex items-center space-x-2 ${
                   activeTestCaseId === index ? "bg-gray-600" : "bg-gray-800"
                 } text-white`}
               >
-                Case {index + 1}
+                <span>Case {index + 1}</span>
+                {testCaseResults[index] === true && (
+                  <span className="text-green-400">✓</span>
+                )}
+                {testCaseResults[index] === false && (
+                  <span className="text-red-400">✗</span>
+                )}
               </button>
             ))}
           </div>
 
-          {/* Display Test Case */}
-            {testCases.length > 0 && (
+          {testCases.length > 0 && (
             <div className="mt-4 bg-gray-800 p-4 rounded-lg">
-                <div className="text-white mb-2">
+              <div className="text-white mb-2">
                 <strong>Input:</strong> {testCases[activeTestCaseId].input}
-                </div>
-                <div className="text-white">
+              </div>
+              <div className="text-white">
                 <strong>Output:</strong> {testCases[activeTestCaseId].outputs}
-                </div>
+              </div>
             </div>
-            )}
+          )}
         </div>
       </Split>
 
-      <EditorFooter handleSubmit={handleSubmit} />
+      <EditorFooter handleSubmit={handleSubmit} problem={problem} />
     </div>
   );
 };

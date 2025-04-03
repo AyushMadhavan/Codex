@@ -46,9 +46,9 @@ const ProblemDescription: React.FC<ProblemDescriptionProps> = ({ Id, section, pr
     : [];
 
   return (
-    <div className="bg-dark-layer-1 p-5  shadow-md text-white mt-1 h-[1000px] w-full overflow-auto">
+    <div className="bg-dark-layer-1 p-5 text-white h-full mt-11 w-full overflow-auto">
       {/* Header */}
-      <div className="flex items-center justify-between mb-4 ">
+      <div className="flex items-center justify-between mb-4">
         <h2 className="text-2xl font-semibold">{problem.Title}</h2>
         {_solved && <BsCheck2Circle className="text-green-500 text-2xl" />}
       </div>
@@ -112,9 +112,3 @@ const ProblemDescription: React.FC<ProblemDescriptionProps> = ({ Id, section, pr
 };
 
 export default ProblemDescription;
-// "[ {"input": "s = ababd, "Output": "bab"}] "
-// (string)
-
-
-// 1
-// " [{"input": "s = "abbc"", "Output": "bb"}]"
