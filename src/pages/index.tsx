@@ -12,7 +12,7 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-[url('/bg.png')] bg-cover bg-center">
       <Topbar />
-      <main className="relative overflow-x-auto mx-auto px-6 pb-10 h-full w-full overflow-x-hidden">
+      <main className="relative overflow-auto mx-auto px-6 pb-10 h-full w-full flex justify-center items-center">
         <HomePage />
       </main>
     </div>

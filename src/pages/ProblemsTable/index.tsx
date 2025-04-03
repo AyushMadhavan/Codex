@@ -285,8 +285,8 @@ const ProblemsTable: React.FC = () => {
         </button>
         <div className="flex w-full mt-20">
           {/* Problem List */}
-          <div className="relative flex-1 flex justify-center">
-            <table className="text-sm text-left text-gray-500 max-w-4xl w-full">
+          <div className="relative flex-1 flex justify-center pb-10">
+            <table className="text-sm text-left text-gray-500 max-w-4xl w-full ">
               <tbody>
                 {problems.map((problem, idx) => {
                   const difficultyColor =
