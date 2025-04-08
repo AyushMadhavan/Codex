@@ -27,5 +27,4 @@ const useLocalStorage = (key: string, initialValue: string) => {
 
 	return [value, setValue];
 };
-
 export default useLocalStorage;
