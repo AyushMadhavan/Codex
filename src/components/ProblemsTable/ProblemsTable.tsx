@@ -3,7 +3,7 @@
 import { db } from "@/firebaseConfig";
 import { collection, getDocs, doc, getDoc, setDoc } from "firebase/firestore";
 import React, { useEffect, useState } from "react";
-import Workspace from "../Workspace/Workspace";
+
 import { DBProblem } from "@/utils/types/problem";
 import dynamic from "next/dynamic";
 import { useAuthState } from "react-firebase-hooks/auth";
@@ -16,6 +16,7 @@ const Lottie = dynamic(() => import("lottie-react"), {
 });
 
 import animationData from "./../../amimation/a.json";
+import Workspace from "@/pages/Workspace";
 
 interface ProblemsTableProps {
   section: string;
